@@ -174,7 +174,7 @@ export default function ServiceDetail() {
               <h1 className="mt-7 max-w-3xl text-5xl font-semibold leading-[1.04] tracking-[-0.055em] text-[#183b2b] sm:text-6xl">{service.title}<span className="text-[#6c9272]">.</span></h1>
               <p className="mt-7 max-w-2xl text-base leading-8 text-[#718276] sm:text-lg">{service.description}</p>
               <div className="mt-9 flex flex-wrap gap-3">
-                <Link to="/login" className="inline-flex items-center gap-3 rounded-full bg-[#204b34] px-7 py-4 text-sm font-semibold text-white shadow-xl shadow-[#204b34]/15 transition hover:-translate-y-0.5 hover:bg-[#173c29]">{service.cta}<ArrowRight size={16} /></Link>
+                <Link to="/login" state={{ from: service.route }} className="inline-flex items-center gap-3 rounded-full bg-[#204b34] px-7 py-4 text-sm font-semibold text-white shadow-xl shadow-[#204b34]/15 transition hover:-translate-y-0.5 hover:bg-[#173c29]">{service.cta}<ArrowRight size={16} /></Link>
                 <Link to="/" className="inline-flex items-center gap-2 rounded-full border border-[#d8e3d9] bg-white/80 px-7 py-4 text-sm font-semibold text-[#42634c] transition hover:bg-white">Conhecer o VetHub</Link>
               </div>
             </div>
@@ -208,7 +208,7 @@ export default function ServiceDetail() {
       <section className="bg-[#183b2b] px-5 py-16 text-white sm:px-8 sm:py-20">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-7 sm:flex-row sm:items-center">
           <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#a9c6ae]">Continue no VetHub</p><h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Acesse os recursos da sua organização.</h2></div>
-          <Link to="/login" className="inline-flex shrink-0 items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-semibold text-[#204b34] transition hover:-translate-y-0.5 hover:bg-[#edf4ed]">Entrar na plataforma <ArrowRight size={16} /></Link>
+          <Link to="/login" state={{ from: service.route }} className="inline-flex shrink-0 items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-semibold text-[#204b34] transition hover:-translate-y-0.5 hover:bg-[#edf4ed]">Entrar na plataforma <ArrowRight size={16} /></Link>
         </div>
       </section>
     </main>
