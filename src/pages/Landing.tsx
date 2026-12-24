@@ -369,6 +369,87 @@ export default function Landing() {
         </div>
       </section>
 
+      <section id="como-funciona" className="scroll-mt-28 bg-[#f7f8f5] px-5 py-24 sm:px-8 sm:py-32">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#729078]">Como funciona</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-[#1d402d] sm:text-5xl">
+              Da organização ao atendimento, <span className="text-[#6c9272]">tudo começa com clareza.</span>
+            </h2>
+            <p className="mt-5 text-sm leading-7 text-[#819085] sm:text-base">
+              O VetHub reúne etapas importantes da rotina veterinária em um só ambiente. Veja como os recursos se conectam no dia a dia.
+            </p>
+          </div>
+
+          <div className="relative mt-16 grid gap-5 lg:grid-cols-3">
+            <div className="pointer-events-none absolute left-[16.5%] right-[16.5%] top-10 hidden h-px bg-[#d5e2d5] lg:block" />
+            {[
+              {
+                number: "01",
+                icon: Users,
+                title: "Organize sua unidade",
+                description: "Estruture os acessos da equipe e mantenha os profissionais organizados conforme seus perfis e responsabilidades.",
+                detail: "Equipe e permissões",
+                slug: "equipe",
+              },
+              {
+                number: "02",
+                icon: ClipboardList,
+                title: "Gerencie os atendimentos",
+                description: "Acompanhe a rotina de atendimento e consulte os recursos de prontuários e agendamentos em seus fluxos de trabalho.",
+                detail: "Atendimento, prontuários e agenda",
+                slug: "atendimento",
+              },
+              {
+                number: "03",
+                icon: Activity,
+                title: "Acompanhe a operação",
+                description: "Use os painéis e recursos administrativos disponíveis para ter mais visibilidade sobre o funcionamento da unidade.",
+                detail: "Painéis e gestão",
+                slug: "paineis",
+              },
+            ].map((step, index) => (
+              <motion.article
+                key={step.number}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                className="relative rounded-[1.7rem] border border-[#e3ebe3] bg-white p-7 shadow-[0_18px_50px_-42px_rgba(24,59,43,0.35)] sm:p-8"
+              >
+                <div className="relative z-10 flex items-center justify-between">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl border-[5px] border-[#f7f8f5] bg-[#eaf1ea] text-[#477452]">
+                    <step.icon size={22} />
+                  </span>
+                  <span className="text-xs font-bold tracking-[0.2em] text-[#a7b8a9]">{step.number}</span>
+                </div>
+                <h3 className="mt-8 text-xl font-semibold text-[#254633]">{step.title}</h3>
+                <p className="mt-3 min-h-[96px] text-sm leading-7 text-[#829087]">{step.description}</p>
+                <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#edf1ed] pt-5">
+                  <span className="text-xs font-semibold text-[#6f8874]">{step.detail}</span>
+                  <button
+                    onClick={() => navigate(`/servicos/${step.slug}`)}
+                    aria-label={`Conhecer ${step.title}`}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#edf4ed] text-[#477452] transition hover:bg-[#204b34] hover:text-white"
+                  >
+                    <ArrowRight size={16} />
+                  </button>
+                </div>
+              </motion.article>
+            ))}
+          </div>
+
+          <div className="mt-10 flex justify-center">
+            <button
+              onClick={() => navigate("/servicos/atendimento")}
+              className="inline-flex items-center gap-2 rounded-full border border-[#d8e3d9] bg-white px-6 py-3.5 text-sm font-semibold text-[#42634c] transition hover:-translate-y-0.5 hover:border-[#9bb5a0] hover:shadow-md"
+            >
+              Explorar todos os recursos <ArrowRight size={16} />
+            </button>
+          </div>
+        </div>
+      </section>
+
       <section id="precos" className="scroll-mt-28 bg-[#f0f4ef] px-5 py-24 sm:px-8 sm:py-28">
         <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
