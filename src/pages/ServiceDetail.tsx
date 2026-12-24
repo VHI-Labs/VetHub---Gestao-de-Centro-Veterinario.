@@ -68,7 +68,7 @@ const services = {
     route: "/admin",
     cta: "Acessar administração"
   },
-  pronto-atendimento: {
+  "pronto-atendimento": {
     number: "06",
     title: "Pronto atendimento",
     eyebrow: "Fluxo de atendimento clínico",
