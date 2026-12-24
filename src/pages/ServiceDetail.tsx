@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import { Link, Navigate, useParams } from "react-router-dom"
-import { ArrowLeft, ArrowRight, PawPrint, ClipboardList, FileHeart, CalendarDays, Monitor, ShieldCheck, Activity, CheckCircle2 } from "lucide-react"
+import { ArrowLeft, ArrowRight, PawPrint, ClipboardList, FileHeart, CalendarDays, Monitor, ShieldCheck, Activity, CheckCircle2, Stethoscope, Users } from "lucide-react"
 
 const services = {
   atendimento: {
