@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import Landing from './pages/Landing'
+import ServiceDetail from './pages/ServiceDetail'
 import Login from './pages/Login'
 import UnidadeSelection from './pages/UnidadeSelection'
 import Recepcao from './pages/Recepcao'
@@ -44,7 +45,7 @@ export default function App() {
   useRealtimeQueue()
   const { unidade, role } = useAuth()
   const location = useLocation()
-  const hideFooter = ["/", "/login", "/triagem", "/painel-caes", "/painel-gatos", "/trocar-senha"].includes(location.pathname)
+  const hideFooter = ["/", "/login", "/triagem", "/painel-caes", "/painel-gatos", "/trocar-senha"].includes(location.pathname) || location.pathname.startsWith("/servicos/")
 
   useEffect(() => {
     useQueueStore.getState().setUnidade(unidade, role === 'admin' || role === 'coordinator')
@@ -64,6 +65,7 @@ export default function App() {
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<PageTransition><Landing /></PageTransition>} />
+          <Route path="/servicos/:slug" element={<PageTransition><ServiceDetail /></PageTransition>} />
           <Route path="/login" element={<PageTransition><Login /></PageTransition>} />
           <Route path="/selecionar-unidade" element={<PageTransition><ProtectedRoute><UnidadeSelection /></ProtectedRoute></PageTransition>} />
           <Route path="/recepcao" element={<PageTransition><ProtectedRoute><UpsellBanner /><Recepcao /></ProtectedRoute></PageTransition>} />
