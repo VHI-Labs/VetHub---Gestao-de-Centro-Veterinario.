@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import { Lock, Mail, PawPrint, ArrowLeft, ChevronDown, ChevronUp, Shield, Stethoscope, Receipt, User, Eye } from "lucide-react"
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { getSavedUnidade } from "./UnidadeSelection"
 
@@ -14,6 +14,9 @@ const TEST_ACCOUNTS = [
 
 export default function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const requestedPath = (location.state as { from?: unknown } | null)?.from
+  const returnTo = typeof requestedPath === "string" && requestedPath.startsWith("/") && !requestedPath.startsWith("//") && !["/login", "/trocar-senha", "/selecionar-unidade"].includes(requestedPath) ? requestedPath : null
   const { user, loading: authLoading, signIn, forcePasswordChange, role } = useAuth()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -46,14 +49,20 @@ export default function Login() {
   useEffect(() => {
     if (!authLoading && user) {
       if (forcePasswordChange) {
-        navigate("/trocar-senha", { replace: true })
+        navigate("/trocar-senha", { replace: true, state: returnTo ? { from: returnTo } : undefined })
+      } else if (returnTo) {
+        const needsUnitSelection = role !== "admin" && role !== "coordinator" && !getSavedUnidade()
+        navigate(needsUnitSelection ? "/selecionar-unidade" : returnTo, {
+          replace: true,
+          state: needsUnitSelection ? { from: returnTo } : undefined,
+        })
       } else if (role === "admin") {
         navigate("/admin", { replace: true })
       } else {
         navigate(getSavedUnidade() ? "/recepcao" : "/selecionar-unidade")
       }
     }
-  }, [user, authLoading, forcePasswordChange, role, navigate])
+  }, [user, authLoading, forcePasswordChange, role, navigate, returnTo])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
