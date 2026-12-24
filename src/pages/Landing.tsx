@@ -10,6 +10,7 @@ import { useAuth } from "../context/AuthContext"
 import { getSavedUnidade } from "./UnidadeSelection"
 
 const navigation = [
+  { label: "Como funciona", id: "como-funciona" },
   { label: "Quem criou", id: "criadores" },
   { label: "Dúvidas", id: "faq" },
 ]
@@ -282,7 +283,7 @@ export default function Landing() {
               </AnimatePresence>
             </div>
             {navigation.map((item) => (
-              <button key={item.id} onClick={() => navigate("/criadores")} className="rounded-full px-4 py-2 text-sm font-medium text-[#6e8273] transition hover:bg-[#eaf0e9] hover:text-[#244b34]">{item.label}</button>
+              <button key={item.id} onClick={() => item.id === "criadores" ? navigate("/criadores") : goTo(item.id)} className="rounded-full px-4 py-2 text-sm font-medium text-[#6e8273] transition hover:bg-[#eaf0e9] hover:text-[#244b34]">{item.label}</button>
             ))}
           </nav>
           <div className="hidden items-center gap-3 lg:flex">
