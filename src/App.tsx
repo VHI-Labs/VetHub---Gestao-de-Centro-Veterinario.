@@ -44,7 +44,7 @@ export default function App() {
   useRealtimeQueue()
   const { unidade, role } = useAuth()
   const location = useLocation()
-  const hideFooter = ["/login", "/triagem", "/painel-caes", "/painel-gatos", "/trocar-senha"].includes(location.pathname)
+  const hideFooter = ["/", "/login", "/triagem", "/painel-caes", "/painel-gatos", "/trocar-senha"].includes(location.pathname)
 
   useEffect(() => {
     useQueueStore.getState().setUnidade(unidade, role === 'admin' || role === 'coordinator')
