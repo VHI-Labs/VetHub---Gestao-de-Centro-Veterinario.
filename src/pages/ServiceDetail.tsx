@@ -68,17 +68,69 @@ const services = {
     route: "/admin",
     cta: "Acessar administração"
   },
-  gestao: {
+  pronto-atendimento: {
     number: "06",
-    title: "Gestão da operação",
-    eyebrow: "Recursos administrativos",
-    description: "Acesse módulos que apoiam a organização administrativa da clínica e acompanhe a operação conforme as permissões contratadas e disponíveis.",
+    title: "Pronto atendimento",
+    eyebrow: "Fluxo de atendimento clínico",
+    description: "Acompanhe o fluxo de atendimento clínico em uma área dedicada, integrada ao restante da operação.",
     details: [
-      ["Veterinários", "Consulte o módulo de gestão dos profissionais veterinários."],
-      ["Estoque", "Organize informações relacionadas aos itens e materiais da clínica."],
-      ["Financeiro e serviços", "Acesse os recursos financeiros disponíveis para a sua organização."]
+      ["Acompanhamento do atendimento", "Acesse a área de pronto atendimento conforme as permissões do seu perfil."],
+      ["Continuidade do fluxo", "Mantenha a rotina de atendimento conectada à recepção."],
+      ["Acesso integrado", "Os dados exibidos dependem da unidade e das permissões configuradas."]
     ],
-    route: "/admin",
+    route: "/pronto-atendimento",
+    cta: "Acessar plataforma"
+  },
+  veterinarios: {
+    number: "07",
+    title: "Gestão de veterinários",
+    eyebrow: "Profissionais da clínica",
+    description: "Organize as informações dos profissionais veterinários vinculados à operação da clínica.",
+    details: [
+      ["Cadastro profissional", "Consulte e organize os profissionais cadastrados."],
+      ["Organização da equipe", "Mantenha as informações profissionais em um espaço dedicado."],
+      ["Acesso por plano", "A disponibilidade do módulo depende das permissões e do plano da organização."]
+    ],
+    route: "/veterinarios",
+    cta: "Acessar plataforma"
+  },
+  estoque: {
+    number: "08",
+    title: "Gestão de estoque",
+    eyebrow: "Materiais e itens",
+    description: "Apoie a organização dos itens e materiais utilizados na rotina da clínica.",
+    details: [
+      ["Itens organizados", "Consulte os registros de estoque disponíveis para sua unidade."],
+      ["Rotina administrativa", "Centralize o acompanhamento dos materiais no módulo dedicado."],
+      ["Acesso por plano", "A disponibilidade do módulo depende das permissões e do plano da organização."]
+    ],
+    route: "/estoque",
+    cta: "Acessar plataforma"
+  },
+  financeiro: {
+    number: "09",
+    title: "Financeiro e serviços",
+    eyebrow: "Gestão administrativa",
+    description: "Acesse as áreas financeiras e os cadastros de serviços disponibilizados para a sua organização.",
+    details: [
+      ["Área financeira", "Consulte os recursos financeiros disponíveis no sistema."],
+      ["Cadastro de serviços", "Organize os serviços cadastrados pela organização."],
+      ["Acesso controlado", "O acesso depende das permissões e da configuração da organização."]
+    ],
+    route: "/financeiro",
+    cta: "Acessar plataforma"
+  },
+  auditoria: {
+    number: "10",
+    title: "Auditoria",
+    eyebrow: "Rastreabilidade administrativa",
+    description: "Consulte os registros de auditoria disponíveis para acompanhar ações administrativas na plataforma.",
+    details: [
+      ["Registros de atividade", "Consulte os eventos registrados pelo sistema."],
+      ["Acompanhamento administrativo", "Apoie a análise de atividades relevantes da organização."],
+      ["Acesso restrito", "O módulo é destinado a perfis com permissão administrativa."]
+    ],
+    route: "/admin/auditoria",
     cta: "Acessar plataforma"
   }
 } as const
@@ -94,7 +146,7 @@ export default function ServiceDetail() {
 
   if (!service) return <Navigate to="/" replace />
 
-  const icons = [ClipboardList, FileHeart, CalendarDays, Monitor, ShieldCheck, Activity]
+  const icons = [ClipboardList, FileHeart, CalendarDays, Monitor, ShieldCheck, Activity, Stethoscope, Users, ClipboardList, Activity]
   const Icon = icons[Number(service.number) - 1] ?? PawPrint
 
   return (
