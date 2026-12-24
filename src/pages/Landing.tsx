@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import {
   PawPrint, ArrowRight, ClipboardList, CalendarDays, FileHeart,
   Monitor, ShieldCheck, Menu, X, Check, ChevronDown, Sparkles,
-  Clock3, Users, Stethoscope
+  Clock3, Users, Stethoscope, Activity
 } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
