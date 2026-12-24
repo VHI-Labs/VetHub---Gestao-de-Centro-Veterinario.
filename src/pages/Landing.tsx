@@ -305,7 +305,7 @@ export default function Landing() {
                 <p className="px-4 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#91a095]">Serviços</p>
                 {serviceLinks.map((service) => <button key={service.slug} onClick={() => { setMenuOpen(false); navigate(`/servicos/${service.slug}`) }} className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#42634c] hover:bg-[#eaf0e9]"><service.icon size={17} />{service.label}<ArrowRight size={14} className="ml-auto opacity-50" /></button>)}
                 <div className="my-3 border-t border-[#e2e9e1]" />
-                {navigation.map((item) => <button key={item.id} onClick={() => { setMenuOpen(false); navigate("/criadores") }} className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#42634c] hover:bg-[#eaf0e9]">{item.label}</button>)}
+                {navigation.map((item) => <button key={item.id} onClick={() => { setMenuOpen(false); item.id === "criadores" ? navigate("/criadores") : goTo(item.id) }} className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#42634c] hover:bg-[#eaf0e9]">{item.label}</button>)}
               </nav>
               <button onClick={() => navigate("/login")} className="mt-auto flex items-center justify-center gap-2 rounded-full bg-[#204b34] px-5 py-4 text-sm font-semibold text-white">Acessar plataforma <ArrowRight size={16} /></button>
             </motion.aside>
@@ -550,7 +550,7 @@ export default function Landing() {
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 sm:flex-row sm:items-center">
           <div><Brand light /><p className="mt-4 max-w-sm text-xs leading-6 text-white/40">Gestão veterinária com mais organização, clareza e cuidado.</p></div>
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-white/55">
-            {serviceLinks.slice(0, 3).map((item) => <button key={item.slug} onClick={() => navigate(`/servicos/${item.slug}`)} className="transition hover:text-white">{item.label}</button>)}{navigation.map((item) => <button key={item.id} onClick={() => navigate("/criadores")} className="transition hover:text-white">{item.label}</button>)}
+            {serviceLinks.slice(0, 3).map((item) => <button key={item.slug} onClick={() => navigate(`/servicos/${item.slug}`)} className="transition hover:text-white">{item.label}</button>)}{navigation.map((item) => <button key={item.id} onClick={() => item.id === "criadores" ? navigate("/criadores") : goTo(item.id)} className="transition hover:text-white">{item.label}</button>)}
             <button onClick={() => goTo("contato")} className="transition hover:text-white">Acesso</button>
           </div>
         </div>
