@@ -305,7 +305,7 @@ export default function Landing() {
                 <p className="px-4 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#91a095]">Serviços</p>
                 {serviceLinks.map((service) => <button key={service.slug} onClick={() => { setMenuOpen(false); navigate(`/servicos/${service.slug}`) }} className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#42634c] hover:bg-[#eaf0e9]"><service.icon size={17} />{service.label}<ArrowRight size={14} className="ml-auto opacity-50" /></button>)}
                 <div className="my-3 border-t border-[#e2e9e1]" />
-                {navigation.map((item) => <button key={item.id} onClick={() => { setMenuOpen(false); item.id === "criadores" ? navigate("/criadores") : goTo(item.id) }} className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#42634c] hover:bg-[#eaf0e9]">{item.label}</button>)}
+                {navigation.map((item) => <button key={item.id} onClick={() => { setMenuOpen(false); if (item.id === "criadores") { navigate("/criadores"); } else { goTo(item.id); } }} className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#42634c] hover:bg-[#eaf0e9]">{item.label}</button>)}
               </nav>
               <button onClick={() => navigate("/login")} className="mt-auto flex items-center justify-center gap-2 rounded-full bg-[#204b34] px-5 py-4 text-sm font-semibold text-white">Acessar plataforma <ArrowRight size={16} /></button>
             </motion.aside>
