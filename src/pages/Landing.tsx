@@ -20,7 +20,11 @@ const serviceLinks = [
   { label: "Agendamentos", slug: "agendamentos", description: "Organização da agenda da clínica.", icon: CalendarDays },
   { label: "Painéis de atendimento", slug: "paineis", description: "Chamadas e informações para telas.", icon: Monitor },
   { label: "Equipe e acessos", slug: "equipe", description: "Usuários, perfis e permissões.", icon: ShieldCheck },
-  { label: "Gestão da operação", slug: "gestao", description: "Ferramentas administrativas da clínica.", icon: Activity },
+  { label: "Pronto atendimento", slug: "pronto-atendimento", description: "Fluxo de atendimento clínico.", icon: Stethoscope },
+  { label: "Veterinários", slug: "veterinarios", description: "Cadastro e gestão dos profissionais.", icon: Users },
+  { label: "Estoque", slug: "estoque", description: "Controle de itens e materiais.", icon: ClipboardList },
+  { label: "Financeiro e serviços", slug: "financeiro", description: "Recursos financeiros e serviços.", icon: Activity },
+  { label: "Auditoria", slug: "auditoria", description: "Registros administrativos e rastreabilidade.", icon: ShieldCheck },
 ]
 
 const features = [
@@ -240,8 +244,8 @@ export default function Landing() {
                 {servicesOpen && (
                   <>
                     <button aria-label="Fechar menu de serviços" className="fixed inset-0 z-40 cursor-default" onClick={() => setServicesOpen(false)} />
-                    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} className="absolute left-1/2 top-full z-50 mt-4 w-[min(92vw,620px)] -translate-x-1/2 rounded-3xl border border-[#e1e9e1] bg-white p-4 shadow-[0_24px_70px_-25px_rgba(24,59,43,0.28)]">
-                      <div className="grid grid-cols-2 gap-2">
+                    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} className="absolute left-1/2 top-full z-50 mt-4 w-[min(94vw,900px)] -translate-x-1/2 rounded-3xl border border-[#e1e9e1] bg-white p-4 shadow-[0_24px_70px_-25px_rgba(24,59,43,0.28)]">
+                      <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
                         {serviceLinks.map((service) => (
                           <button key={service.slug} onClick={() => { setServicesOpen(false); navigate(`/servicos/${service.slug}`) }} className="flex gap-3 rounded-2xl p-4 text-left transition hover:bg-[#f1f6f1]">
                             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf1ea] text-[#477452]"><service.icon size={19} /></span>
@@ -301,7 +305,7 @@ export default function Landing() {
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <button onClick={() => navigate("/login")} className="inline-flex items-center justify-center gap-3 rounded-full bg-[#204b34] px-7 py-4 text-sm font-semibold text-white shadow-xl shadow-[#204b34]/15 transition hover:-translate-y-1 hover:bg-[#173c29]">
-                Entrar no VetHub <ArrowRight size={17} />
+                Entrar na plataforma <ArrowRight size={17} />
               </button>
               <button onClick={() => navigate("/servicos/atendimento")} className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d8e3d9] bg-white/70 px-7 py-4 text-sm font-semibold text-[#42634c] transition hover:border-[#9bb5a0] hover:bg-white">
                 Conhecer serviços <ArrowRight size={16} />
