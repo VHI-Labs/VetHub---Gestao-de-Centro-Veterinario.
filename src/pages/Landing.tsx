@@ -10,7 +10,7 @@ import { useAuth } from "../context/AuthContext"
 import { getSavedUnidade } from "./UnidadeSelection"
 
 const navigation = [
-  { label: "Sobre", id: "quem-somos" },
+  { label: "Quem criou", id: "criadores" },
   { label: "Dúvidas", id: "faq" },
 ]
 
@@ -25,6 +25,29 @@ const serviceLinks = [
   { label: "Estoque", slug: "estoque", description: "Controle de itens e materiais.", icon: ClipboardList },
   { label: "Financeiro e serviços", slug: "financeiro", description: "Recursos financeiros e serviços.", icon: Activity },
   { label: "Auditoria", slug: "auditoria", description: "Registros administrativos e rastreabilidade.", icon: ShieldCheck },
+]
+
+const creators = [
+  {
+    name: "Vitor Santos",
+    role: "Desenvolvedor Full Stack",
+    bio: "Cocriador do VetHub, com foco no desenvolvimento de sistemas web, experiência do usuário e performance.",
+    photo: "/team/vitor.png",
+    banner: "/team/koda.mp4",
+    github: "https://github.com/vihisantos",
+    portfolio: "https://vihisantos.github.io/My.Portfolio/",
+    linkedin: "https://www.linkedin.com/in/vihisantos/",
+  },
+  {
+    name: "Ingrid Brito",
+    role: "Desenvolvedora Full Stack",
+    bio: "Cocriadora do VetHub, contribuindo para transformar necessidades reais em soluções digitais para a rotina veterinária.",
+    photo: "/team/ingrid.png",
+    banner: "/team/cat.mp4",
+    github: "https://github.com/IngridBrito",
+    portfolio: "https://ingridbrito.github.io/ingrid-portfolio/",
+    linkedin: "https://www.linkedin.com/in/ingrid-brito-5957b2333/",
+  },
 ]
 
 const features = [
@@ -259,7 +282,7 @@ export default function Landing() {
               </AnimatePresence>
             </div>
             {navigation.map((item) => (
-              <button key={item.id} onClick={() => goTo(item.id)} className="rounded-full px-4 py-2 text-sm font-medium text-[#6e8273] transition hover:bg-[#eaf0e9] hover:text-[#244b34]">{item.label}</button>
+              <button key={item.id} onClick={() => navigate("/criadores")} className="rounded-full px-4 py-2 text-sm font-medium text-[#6e8273] transition hover:bg-[#eaf0e9] hover:text-[#244b34]">{item.label}</button>
             ))}
           </nav>
           <div className="hidden items-center gap-3 lg:flex">
@@ -281,7 +304,7 @@ export default function Landing() {
                 <p className="px-4 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#91a095]">Serviços</p>
                 {serviceLinks.map((service) => <button key={service.slug} onClick={() => { setMenuOpen(false); navigate(`/servicos/${service.slug}`) }} className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#42634c] hover:bg-[#eaf0e9]"><service.icon size={17} />{service.label}<ArrowRight size={14} className="ml-auto opacity-50" /></button>)}
                 <div className="my-3 border-t border-[#e2e9e1]" />
-                {navigation.map((item) => <button key={item.id} onClick={() => goTo(item.id)} className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#42634c] hover:bg-[#eaf0e9]">{item.label}</button>)}
+                {navigation.map((item) => <button key={item.id} onClick={() => { setMenuOpen(false); navigate("/criadores") }} className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#42634c] hover:bg-[#eaf0e9]">{item.label}</button>)}
               </nav>
               <button onClick={() => navigate("/login")} className="mt-auto flex items-center justify-center gap-2 rounded-full bg-[#204b34] px-5 py-4 text-sm font-semibold text-white">Acessar plataforma <ArrowRight size={16} /></button>
             </motion.aside>
@@ -371,17 +394,40 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="quem-somos" className="scroll-mt-28 bg-[#183b2b] px-5 py-24 text-white sm:px-8 sm:py-28">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1fr_0.8fr] lg:items-center">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#a9c6ae]">Sobre o VetHub</p>
-            <h2 className="mt-5 max-w-2xl text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">Tecnologia que respeita o ritmo de quem cuida.</h2>
+      <section id="criadores" className="scroll-mt-28 bg-[#183b2b] px-5 py-24 text-white sm:px-8 sm:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#a9c6ae]">Por trás do VetHub</p>
+              <h2 className="mt-5 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">Duas pessoas. Uma ideia construída em conjunto.</h2>
+              <p className="mt-5 text-sm leading-7 text-white/65">O VetHub é um projeto da VHI Labs, criado e desenvolvido em parceria por Vitor Santos e Ingrid Brito.</p>
+            </div>
+            <button onClick={() => navigate("/criadores")} className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10 md:self-auto">Conheça os criadores <ArrowRight size={16} /></button>
           </div>
-          <div className="space-y-5 text-sm leading-7 text-white/65">
-            <p>O VetHub é uma plataforma de gestão para apoiar clínicas e equipes veterinárias na organização de seus processos diários.</p>
-            <p>Foi pensado para reunir atendimento, informações dos pacientes e ferramentas administrativas em uma experiência objetiva, acessível e em constante evolução.</p>
-            <div className="flex items-center gap-3 border-t border-white/15 pt-6 text-xs font-semibold text-[#c2d9c6]"><PawPrint size={18} /> Desenvolvido pela VHI Labs</div>
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            {creators.map((creator) => (
+              <article key={creator.name} className="overflow-hidden rounded-[1.8rem] border border-white/10 bg-white/[0.06]">
+                <div className="relative h-36 overflow-hidden sm:h-44">
+                  <video autoPlay loop muted playsInline aria-label={`Banner de ${creator.name}`} className="h-full w-full object-cover">
+                    <source src={creator.banner} type="video/mp4" />
+                  </video>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#102d20]/75 via-transparent to-transparent" />
+                </div>
+                <div className="relative px-6 pb-7 sm:px-8">
+                  <img src={creator.photo} alt={creator.name} loading="lazy" className="-mt-14 h-28 w-28 rounded-2xl border-4 border-[#183b2b] object-cover shadow-xl" />
+                  <h3 className="mt-5 text-xl font-semibold">{creator.name}</h3>
+                  <p className="mt-1 text-sm font-medium text-[#b9d5bf]">{creator.role}</p>
+                  <p className="mt-4 max-w-lg text-sm leading-7 text-white/60">{creator.bio}</p>
+                  <div className="mt-5 flex flex-wrap gap-4 text-xs font-semibold text-[#c7dfca]">
+                    <a href={creator.portfolio} target="_blank" rel="noreferrer" className="transition hover:text-white">Portfólio</a>
+                    <a href={creator.github} target="_blank" rel="noreferrer" className="transition hover:text-white">GitHub</a>
+                    <a href={creator.linkedin} target="_blank" rel="noreferrer" className="transition hover:text-white">LinkedIn</a>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
+          <div className="mt-10 flex items-center gap-3 border-t border-white/15 pt-7 text-xs font-semibold text-[#c2d9c6]"><PawPrint size={18} /> VetHub — uma criação da VHI Labs</div>
         </div>
       </section>
 
@@ -422,7 +468,7 @@ export default function Landing() {
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 sm:flex-row sm:items-center">
           <div><Brand light /><p className="mt-4 max-w-sm text-xs leading-6 text-white/40">Gestão veterinária com mais organização, clareza e cuidado.</p></div>
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-white/55">
-            {serviceLinks.slice(0, 3).map((item) => <button key={item.slug} onClick={() => navigate(`/servicos/${item.slug}`)} className="transition hover:text-white">{item.label}</button>)}{navigation.map((item) => <button key={item.id} onClick={() => goTo(item.id)} className="transition hover:text-white">{item.label}</button>)}
+            {serviceLinks.slice(0, 3).map((item) => <button key={item.slug} onClick={() => navigate(`/servicos/${item.slug}`)} className="transition hover:text-white">{item.label}</button>)}{navigation.map((item) => <button key={item.id} onClick={() => navigate("/criadores")} className="transition hover:text-white">{item.label}</button>)}
             <button onClick={() => goTo("contato")} className="transition hover:text-white">Acesso</button>
           </div>
         </div>
