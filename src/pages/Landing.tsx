@@ -10,10 +10,17 @@ import { useAuth } from "../context/AuthContext"
 import { getSavedUnidade } from "./UnidadeSelection"
 
 const navigation = [
-  { label: "Funcionalidades", id: "funcionalidades" },
-  { label: "Plataforma", id: "precos" },
   { label: "Sobre", id: "quem-somos" },
   { label: "Dúvidas", id: "faq" },
+]
+
+const serviceLinks = [
+  { label: "Fila e atendimento", slug: "atendimento", description: "Recepção, triagem e fluxo de pacientes.", icon: ClipboardList },
+  { label: "Prontuários", slug: "prontuarios", description: "Tutores, pacientes e histórico clínico.", icon: FileHeart },
+  { label: "Agendamentos", slug: "agendamentos", description: "Organização da agenda da clínica.", icon: CalendarDays },
+  { label: "Painéis de atendimento", slug: "paineis", description: "Chamadas e informações para telas.", icon: Monitor },
+  { label: "Equipe e acessos", slug: "equipe", description: "Usuários, perfis e permissões.", icon: ShieldCheck },
+  { label: "Gestão da operação", slug: "gestao", description: "Ferramentas administrativas da clínica.", icon: Activity },
 ]
 
 const features = [
@@ -185,6 +192,7 @@ export default function Landing() {
   const navigate = useNavigate()
   const { user, loading, role } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [servicesOpen, setServicesOpen] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(0)
   const [scrolled, setScrolled] = useState(false)
 
@@ -222,18 +230,38 @@ export default function Landing() {
     <main className="min-h-screen overflow-hidden bg-[#f7f8f5] text-[#1c3b2b]">
       <header className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ${scrolled ? "border-[#e3eae3] bg-[#f7f8f5]/95 shadow-[0_8px_30px_-24px_rgba(24,59,43,0.3)] backdrop-blur-xl" : "border-transparent bg-[#f7f8f5]/80 backdrop-blur-md"}`}>
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Voltar ao início"><Brand /></button>
+          <button onClick={() => { navigate("/"); window.scrollTo({ top: 0, behavior: "smooth" }) }} aria-label="Voltar ao início"><Brand /></button>
           <nav className="hidden items-center gap-1 lg:flex">
+            <div className="relative">
+              <button type="button" aria-expanded={servicesOpen} onClick={() => setServicesOpen(!servicesOpen)} className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-[#42634c] transition hover:bg-[#eaf0e9]">
+                Serviços <ChevronDown size={15} className={servicesOpen ? "rotate-180 transition-transform" : "transition-transform"} />
+              </button>
+              <AnimatePresence>
+                {servicesOpen && (
+                  <>
+                    <button aria-label="Fechar menu de serviços" className="fixed inset-0 z-40 cursor-default" onClick={() => setServicesOpen(false)} />
+                    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} className="absolute left-1/2 top-full z-50 mt-4 w-[min(92vw,620px)] -translate-x-1/2 rounded-3xl border border-[#e1e9e1] bg-white p-4 shadow-[0_24px_70px_-25px_rgba(24,59,43,0.28)]">
+                      <div className="grid grid-cols-2 gap-2">
+                        {serviceLinks.map((service) => (
+                          <button key={service.slug} onClick={() => { setServicesOpen(false); navigate(`/servicos/${service.slug}`) }} className="flex gap-3 rounded-2xl p-4 text-left transition hover:bg-[#f1f6f1]">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf1ea] text-[#477452]"><service.icon size={19} /></span>
+                            <span><span className="block text-sm font-semibold text-[#294936]">{service.label}</span><span className="mt-1 block text-xs leading-5 text-[#849287]">{service.description}</span></span>
+                          </button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </div>
             {navigation.map((item) => (
               <button key={item.id} onClick={() => goTo(item.id)} className="rounded-full px-4 py-2 text-sm font-medium text-[#6e8273] transition hover:bg-[#eaf0e9] hover:text-[#244b34]">{item.label}</button>
             ))}
           </nav>
           <div className="hidden items-center gap-3 lg:flex">
-            <button onClick={() => navigate("/login")} className="px-4 py-2 text-sm font-semibold text-[#42634c] transition hover:text-[#183b2b]">Entrar</button>
-            <button onClick={() => navigate("/login")} className="inline-flex items-center gap-2 rounded-full bg-[#204b34] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#204b34]/15 transition hover:-translate-y-0.5 hover:bg-[#173c29]">Acessar plataforma <ArrowRight size={16} /></button>
+            <button onClick={() => navigate("/login")} className="inline-flex items-center gap-2 rounded-full bg-[#204b34] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#204b34]/15 transition hover:-translate-y-0.5 hover:bg-[#173c29]">Entrar na plataforma <ArrowRight size={16} /></button>
           </div>
           <div className="flex items-center gap-2 lg:hidden">
-            <button onClick={() => navigate("/login")} className="rounded-full bg-[#204b34] px-4 py-2.5 text-xs font-semibold text-white">Entrar</button>
             <button onClick={() => setMenuOpen(true)} aria-label="Abrir menu" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#dce6dd] text-[#315b40]"><Menu size={19} /></button>
           </div>
         </div>
@@ -245,8 +273,11 @@ export default function Landing() {
             <motion.button aria-label="Fechar menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMenuOpen(false)} className="fixed inset-0 z-[60] bg-[#10291d]/35 backdrop-blur-sm" />
             <motion.aside initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", damping: 28, stiffness: 280 }} className="fixed right-0 top-0 z-[70] flex h-full w-[min(86vw,360px)] flex-col bg-[#f7f8f5] p-6 shadow-2xl">
               <div className="flex items-center justify-between"><Brand /><button onClick={() => setMenuOpen(false)} aria-label="Fechar menu" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#eaf0e9]"><X size={18} /></button></div>
-              <nav className="mt-10 flex flex-col gap-2">
-                {navigation.map((item) => <button key={item.id} onClick={() => goTo(item.id)} className="rounded-xl px-4 py-4 text-left text-sm font-semibold text-[#42634c] hover:bg-[#eaf0e9]">{item.label}</button>)}
+              <nav className="mt-10 flex flex-col gap-2 overflow-y-auto">
+                <p className="px-4 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#91a095]">Serviços</p>
+                {serviceLinks.map((service) => <button key={service.slug} onClick={() => { setMenuOpen(false); navigate(`/servicos/${service.slug}`) }} className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#42634c] hover:bg-[#eaf0e9]"><service.icon size={17} />{service.label}<ArrowRight size={14} className="ml-auto opacity-50" /></button>)}
+                <div className="my-3 border-t border-[#e2e9e1]" />
+                {navigation.map((item) => <button key={item.id} onClick={() => goTo(item.id)} className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#42634c] hover:bg-[#eaf0e9]">{item.label}</button>)}
               </nav>
               <button onClick={() => navigate("/login")} className="mt-auto flex items-center justify-center gap-2 rounded-full bg-[#204b34] px-5 py-4 text-sm font-semibold text-white">Acessar plataforma <ArrowRight size={16} /></button>
             </motion.aside>
@@ -272,8 +303,8 @@ export default function Landing() {
               <button onClick={() => navigate("/login")} className="inline-flex items-center justify-center gap-3 rounded-full bg-[#204b34] px-7 py-4 text-sm font-semibold text-white shadow-xl shadow-[#204b34]/15 transition hover:-translate-y-1 hover:bg-[#173c29]">
                 Entrar no VetHub <ArrowRight size={17} />
               </button>
-              <button onClick={() => goTo("funcionalidades")} className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d8e3d9] bg-white/70 px-7 py-4 text-sm font-semibold text-[#42634c] transition hover:border-[#9bb5a0] hover:bg-white">
-                Conhecer recursos <ChevronDown size={16} />
+              <button onClick={() => navigate("/servicos/atendimento")} className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d8e3d9] bg-white/70 px-7 py-4 text-sm font-semibold text-[#42634c] transition hover:border-[#9bb5a0] hover:bg-white">
+                Conhecer serviços <ArrowRight size={16} />
               </button>
             </div>
             <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[#e2e9e1] pt-6 text-xs font-medium text-[#819184]">
@@ -387,7 +418,7 @@ export default function Landing() {
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 sm:flex-row sm:items-center">
           <div><Brand light /><p className="mt-4 max-w-sm text-xs leading-6 text-white/40">Gestão veterinária com mais organização, clareza e cuidado.</p></div>
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-white/55">
-            {navigation.map((item) => <button key={item.id} onClick={() => goTo(item.id)} className="transition hover:text-white">{item.label}</button>)}
+            {serviceLinks.slice(0, 3).map((item) => <button key={item.slug} onClick={() => navigate(`/servicos/${item.slug}`)} className="transition hover:text-white">{item.label}</button>)}{navigation.map((item) => <button key={item.id} onClick={() => goTo(item.id)} className="transition hover:text-white">{item.label}</button>)}
             <button onClick={() => goTo("contato")} className="transition hover:text-white">Acesso</button>
           </div>
         </div>
