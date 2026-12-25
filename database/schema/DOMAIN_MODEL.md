@@ -6,7 +6,7 @@
 
 ## 1. Princípios do modelo
 
-1. **Multi-tenant real:** toda entidade de negócio pertence a uma clínica/empresa (`tenant`). O backend deriva o tenant do contexto autenticado; nunca confia em `tenant_id` enviado livremente pelo cliente.
+1. **Multi-tenant real por pessoa jurídica:** cada CNPJ/empresa contratante constitui um tenant independente. O backend deriva o tenant do contexto autenticado; nunca confia em `tenant_id` enviado livremente pelo cliente.
 2. **Unidade como escopo operacional:** registros de atendimento e operação carregam `unit_id`. Cadastros-base compartilhados pela empresa, como tutores e pacientes, pertencem ao `tenant_id` e não ficam presos à unidade onde foram criados.
 3. **Integridade entre tenants:** referências entre tabelas tenant-scoped usam chaves estrangeiras compostas (`tenant_id, id`) ou mecanismo equivalente para impedir que um registro de uma clínica aponte para outro tenant.
 4. **Identidade não é associação:** uma pessoa/conta pode ter vínculos em mais de uma clínica. Papel e permissões pertencem ao vínculo, não ao usuário global.
@@ -21,7 +21,7 @@
 
 | Entidade | Finalidade | Campos conceituais |
 |---|---|---|
-| `tenants` | Clínica/organização cliente | id, nome, slug, status, timezone, created_at, updated_at |
+| `tenants` | Pessoa jurídica/empresa cliente, identificada pelo CNPJ | id, razão social, nome de exibição, CNPJ normalizado, slug, status, timezone, created_at, updated_at |
 | `tenant_settings` | Preferências e branding da clínica | tenant_id, settings JSON validado, versão |
 | `units` | Unidades/filiais da clínica | id, tenant_id, nome, slug, endereço, telefone, status, settings |
 | `users` | Identidade global de login | id, email normalizado, nome, status, timestamps |
@@ -216,7 +216,7 @@ O diagrama é conceitual; as FKs compostas e cardinalidades opcionais serão det
 
 ## 9. Decisões que precisam de confirmação antes do SQL
 
-1. **Tenant:** cada cliente comercial corresponde sempre a uma única clínica/empresa ou pode agrupar várias marcas/organizações jurídicas?
+1. **Tenant — RESOLVIDO:** cada pessoa jurídica/CNPJ é um tenant independente. Unidades/filiais da mesma pessoa jurídica pertencem ao mesmo tenant; CNPJs diferentes não são agrupados automaticamente, mesmo sob o mesmo grupo econômico ou marca. Ver seção 14.
 2. **Usuários — RESOLVIDO:** uma identidade VetHub pode ter memberships independentes em várias clínicas; cada clínica precisa convidar/aprovar o profissional explicitamente. Papéis, permissões e unidades são próprios de cada membership. O vínculo em uma clínica não concede acesso a outra. Ver seção 11.
 3. **Unidade — RESOLVIDO:** tutores, pacientes e histórico clínico são compartilhados entre unidades do mesmo tenant/empresa. Eventos assistenciais preservam a unidade de origem; o acesso é validado por membership, escopo de unidade e permissões. Não há compartilhamento entre tenants.
 4. **Fila — RESOLVIDO:** a recepção pode registrar atendimento avulso sem cadastro permanente de tutor/paciente; o vínculo e a complementação cadastral são opcionais e podem ocorrer depois. Ver seção 13.
@@ -314,3 +314,41 @@ A arquitetura deve permitir, sem incluir isso no escopo inicial do Desktop:
 - vínculo seguro entre a identidade do tutor e seus pacientes, com validação pela clínica quando necessário.
 
 O app do tutor será uma evolução futura e não deve ser pré-requisito para a Fila H, para o cadastro avulso ou para o funcionamento offline da clínica.
+
+
+## 14. Regra confirmada: isolamento entre CNPJs e grupos econômicos
+
+Decisão de produto confirmada:
+
+- **Cada CNPJ/pessoa jurídica contratante corresponde a um tenant independente no VetHub.**
+- Unidades e filiais que pertencem à mesma pessoa jurídica podem ser cadastradas como `units` dentro do mesmo tenant, conforme a estrutura jurídica e contratual confirmada pela clínica.
+- Empresas com CNPJs diferentes permanecem em tenants separados, mesmo quando compartilham sócios, administração, endereço, marca, nome fantasia, grupo econômico ou controle societário.
+- Não compartilhar automaticamente tutores, responsáveis, pacientes, prontuários, consultas, anexos, fila, dados financeiros ou quaisquer dados operacionais entre tenants de CNPJs diferentes.
+- A existência de um grupo econômico não cria associação, autorização ou acesso no sistema.
+- Uma pessoa/profissional pode ter identidade global VetHub, mas precisa de membership explícito, independente e ativo em cada tenant ao qual terá acesso. Vínculo em uma empresa não concede acesso às demais.
+- O painel administrativo da VHI Labs pode manter os dados comerciais necessários para gerir cada contrato/licença, mas essa relação administrativa não concede acesso aos dados clínicos ou operacionais locais da empresa.
+- Não implementar agora compartilhamento, federação de prontuários ou tenant-group com acesso transversal.
+
+### Possível evolução futura
+
+Uma integração entre empresas/CNPJs poderá ser discutida posteriormente, somente se os próprios clientes optarem por ela e após análise jurídica, contratual, de proteção de dados e de segurança. Essa possibilidade futura não altera o padrão atual nem deve ser antecipada no schema ou na autorização.
+
+Qualquer proposta futura deverá definir separadamente:
+- quais pessoas jurídicas participam e quem tem autoridade para aprovar;
+- quais categorias de dados podem ser compartilhadas e para quais finalidades;
+- papéis e responsabilidades dos agentes de tratamento;
+- base legal, transparência, direitos dos titulares e instrumentos contratuais;
+- consentimentos ou outras autorizações quando juridicamente aplicáveis;
+- escopo mínimo, controle de acesso, auditoria, retenção e revogação;
+- comportamento quando uma empresa deixa o grupo ou encerra a integração.
+
+A opção de integração não pode ser inferida de CNPJ, sócios, marca, domínio de e-mail, endereço ou cadastro comercial.
+
+### Implicações para o schema e testes
+
+- `tenants.cnpj` (ou identificador jurídico equivalente) deve ser normalizado e protegido por unicidade conforme as regras de cadastro e jurisdição aplicáveis.
+- Não criar uma entidade `corporate_groups` com permissões transversais nesta fase.
+- FKs, índices de busca e constraints de dados de negócio permanecem sempre escopados por `tenant_id`.
+- A administração comercial central pode relacionar contratos e licenças a registros de tenant, sem expor os dados locais da clínica.
+- Testes obrigatórios: dois tenants com CNPJs diferentes não compartilham tutores, pacientes, prontuários, anexos ou dados operacionais; coincidência de CPF, microchip, sócio, profissional ou marca não permite consulta cruzada; membership ativo no tenant A não permite acesso ao tenant B; unidades do mesmo tenant continuam compartilhando os cadastros-base conforme as permissões já definidas.
+- Não executar deduplicação global entre CNPJs nem oferecer busca transversal de pacientes/tutores entre tenants.
