@@ -76,16 +76,18 @@ jobs:
           test -n "$VERCEL_ORG_ID" || (echo "::error::VERCEL_ORG_ID is missing" && exit 1)
           test -n "$VERCEL_PROJECT_ID" || (echo "::error::VERCEL_PROJECT_ID is missing" && exit 1)
           echo "Vercel secrets are present (values are intentionally hidden)."
-      - name: Link project and deploy Preview
+      - name: Pull project settings and deploy Preview
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          npx --yes vercel@latest link --yes --project "$VERCEL_PROJECT_ID" --scope "$VERCEL_ORG_ID" --token "$VERCEL_TOKEN"
-          npx --yes vercel@latest pull --yes --environment=preview --token "$VERCEL_TOKEN"
-          npx --yes vercel@latest build --token "$VERCEL_TOKEN"
-          npx --yes vercel@latest deploy --prebuilt --token "$VERCEL_TOKEN"
+          set -euo pipefail
+          mkdir -p .vercel
+          node -e 'require("node:fs").writeFileSync(".vercel/project.json", JSON.stringify({ orgId: process.env.VERCEL_ORG_ID, projectId: process.env.VERCEL_PROJECT_ID }))'
+          npx --yes vercel@69.10.0 pull --yes --environment=preview
+          npx --yes vercel@69.10.0 build
+          npx --yes vercel@69.10.0 deploy --prebuilt
 
   deploy-production:
     name: Deploy Production
@@ -107,13 +109,15 @@ jobs:
           test -n "$VERCEL_ORG_ID" || (echo "::error::VERCEL_ORG_ID is missing" && exit 1)
           test -n "$VERCEL_PROJECT_ID" || (echo "::error::VERCEL_PROJECT_ID is missing" && exit 1)
           echo "Vercel secrets are present (values are intentionally hidden)."
-      - name: Link project and deploy Production
+      - name: Pull project settings and deploy Production
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          npx --yes vercel@latest link --yes --project "$VERCEL_PROJECT_ID" --scope "$VERCEL_ORG_ID" --token "$VERCEL_TOKEN"
-          npx --yes vercel@latest pull --yes --environment=production --token "$VERCEL_TOKEN"
-          npx --yes vercel@latest build --prod --token "$VERCEL_TOKEN"
-          npx --yes vercel@latest deploy --prebuilt --prod --token "$VERCEL_TOKEN"
+          set -euo pipefail
+          mkdir -p .vercel
+          node -e 'require("node:fs").writeFileSync(".vercel/project.json", JSON.stringify({ orgId: process.env.VERCEL_ORG_ID, projectId: process.env.VERCEL_PROJECT_ID }))'
+          npx --yes vercel@69.10.0 pull --yes --environment=production
+          npx --yes vercel@69.10.0 build --prod
+          npx --yes vercel@69.10.0 deploy --prebuilt --prod
