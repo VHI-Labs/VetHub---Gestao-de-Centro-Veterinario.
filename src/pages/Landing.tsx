@@ -1,1545 +1,561 @@
-import { useEffect, useState, useRef, useCallback } from "react"
-import { motion, useScroll, useTransform, useInView, AnimatePresence, useMotionValueEvent } from "framer-motion"
+import { useEffect, useState } from "react"
+import { motion, AnimatePresence } from "framer-motion"
 import {
-  PawPrint, ArrowRight, ClipboardList, Users, Calendar, Tv,
-  Sparkles, ChevronDown, Mail, Phone, MapPin, Check,
-  Globe, MessageCircle, Zap, Shield,
-  BarChart3, Smartphone, Quote, Heart, Activity, Clock,
-  Menu, X, Search, Star, ArrowUp, MousePointer2, Bell, Send, Plus
+  PawPrint, ArrowRight, ClipboardList, CalendarDays, FileHeart,
+  Monitor, ShieldCheck, Menu, X, Check, ChevronDown, Sparkles,
+  Clock3, Users, Stethoscope, Activity
 } from "lucide-react"
-
-function GithubIcon({ className, style }: { className?: string; style?: React.CSSProperties }) {
-  return (
-    <svg className={className} style={{ ...style, fill: (style?.color as string) || "currentColor" }} viewBox="0 0 24 24">
-      <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
-    </svg>
-  )
-}
-
-function LinkedinIcon({ className, style }: { className?: string; style?: React.CSSProperties }) {
-  return (
-    <svg className={className} style={{ ...style, fill: (style?.color as string) || "currentColor" }} viewBox="0 0 24 24">
-      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-    </svg>
-  )
-}
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { getSavedUnidade } from "./UnidadeSelection"
 
+const navigation = [
+  { label: "Como funciona", id: "como-funciona" },
+  { label: "Quem criou", id: "criadores" },
+  { label: "Dúvidas", id: "faq" },
+]
+
+const serviceLinks = [
+  { label: "Fila e atendimento", slug: "atendimento", description: "Recepção, triagem e fluxo de pacientes.", icon: ClipboardList },
+  { label: "Prontuários", slug: "prontuarios", description: "Tutores, pacientes e histórico clínico.", icon: FileHeart },
+  { label: "Agendamentos", slug: "agendamentos", description: "Organização da agenda da clínica.", icon: CalendarDays },
+  { label: "Painéis de atendimento", slug: "paineis", description: "Chamadas e informações para telas.", icon: Monitor },
+  { label: "Equipe e acessos", slug: "equipe", description: "Usuários, perfis e permissões.", icon: ShieldCheck },
+  { label: "Pronto atendimento", slug: "pronto-atendimento", description: "Fluxo de atendimento clínico.", icon: Stethoscope },
+  { label: "Veterinários", slug: "veterinarios", description: "Cadastro e gestão dos profissionais.", icon: Users },
+  { label: "Estoque", slug: "estoque", description: "Controle de itens e materiais.", icon: ClipboardList },
+  { label: "Financeiro e serviços", slug: "financeiro", description: "Recursos financeiros e serviços.", icon: Activity },
+  { label: "Auditoria", slug: "auditoria", description: "Registros administrativos e rastreabilidade.", icon: ShieldCheck },
+]
+
+const creators = [
+  {
+    name: "Vitor Santos",
+    role: "Desenvolvedor Full Stack",
+    bio: "Cocriador do VetHub, com foco no desenvolvimento de sistemas web, experiência do usuário e performance.",
+    photo: "/team/vitor.png",
+    banner: "/team/koda.mp4",
+    github: "https://github.com/vihisantos",
+    portfolio: "https://vihisantos.github.io/My.Portfolio/",
+    linkedin: "https://www.linkedin.com/in/vihisantos/",
+  },
+  {
+    name: "Ingrid Brito",
+    role: "Desenvolvedora Full Stack",
+    bio: "Cocriadora do VetHub, contribuindo para transformar necessidades reais em soluções digitais para a rotina veterinária.",
+    photo: "/team/ingrid.png",
+    banner: "/team/cat.mp4",
+    github: "https://github.com/IngridBrito",
+    portfolio: "https://ingridbrito.github.io/ingrid-portfolio/",
+    linkedin: "https://www.linkedin.com/in/ingrid-brito-5957b2333/",
+  },
+]
 
 const features = [
   {
-    icon: ClipboardList, title: "Fila de Espera Inteligente",
-    desc: "Triagem por prioridade, chamada automática por voz e exibição em tempo real nos painéis da clínica.",
-    items: ["Prioridade vermelha/amarela/verde", "Chamada por voz (TTS)", "Histórico de chamadas"]
+    icon: ClipboardList,
+    number: "01",
+    title: "Fila e atendimento",
+    description: "Acompanhe a chegada dos pacientes, organize prioridades e dê visibilidade ao fluxo de atendimento.",
+    tags: ["Recepção", "Triagem", "Painéis"]
   },
   {
-    icon: Users, title: "Prontuários Completos",
-    desc: "Cadastro de tutores e pacientes com histórico detalhado de todas as consultas e procedimentos.",
-    items: ["Busca rápida por nome ou espécie", "Histórico de atendimentos", "Upload de exames e documentos"]
+    icon: FileHeart,
+    number: "02",
+    title: "Prontuários",
+    description: "Tenha as informações de tutores e animais organizadas para consultar o histórico com mais facilidade.",
+    tags: ["Tutores", "Pacientes", "Histórico"]
   },
   {
-    icon: Calendar, title: "Agendamentos",
-    desc: "Gerencie consultas, cirurgias, exames e vacinas em uma interface simples e intuitiva.",
-    items: ["Consultas e retornos", "Cirurgias agendadas", "Calendário visual"]
+    icon: CalendarDays,
+    number: "03",
+    title: "Agendamentos",
+    description: "Organize consultas e compromissos da equipe em um só lugar, com uma visão clara da rotina.",
+    tags: ["Consultas", "Agenda", "Equipe"]
   },
   {
-    icon: Tv, title: "Painéis de TV",
-    desc: "Exiba a fila de espera e vídeos informativos na sala de espera com estilo profissional.",
-    items: ["Layout personalizado", "Vídeos institucionais", "Design responsivo"]
+    icon: Monitor,
+    number: "04",
+    title: "Painéis de atendimento",
+    description: "Apresente chamadas e informações da fila em telas dedicadas para a recepção e sala de espera.",
+    tags: ["TV", "Chamadas", "Recepção"]
   },
   {
-    icon: BarChart3, title: "Relatórios e Métricas",
-    desc: "Acompanhe o desempenho da clínica com gráficos e relatórios detalhados.",
-    items: ["Métricas em tempo real", "Relatórios mensais", "Exportação de dados"]
+    icon: ShieldCheck,
+    number: "05",
+    title: "Gestão de acessos",
+    description: "Organize o acesso da equipe de acordo com os perfis e responsabilidades cadastrados.",
+    tags: ["Perfis", "Unidades", "Auditoria"]
   },
   {
-    icon: Shield, title: "Controle de Acesso",
-    desc: "Defina permissões por cargo — administrador, coordenador, atendente — com total segurança.",
-    items: ["Autenticação Supabase", "Perfis por função", "Log de auditoria"]
+    icon: Activity,
+    number: "06",
+    title: "Gestão da operação",
+    description: "Reúna recursos administrativos para acompanhar a rotina e apoiar a organização da clínica.",
+    tags: ["Indicadores", "Estoque", "Financeiro"]
   },
-  {
-    icon: Smartphone, title: "Responsivo",
-    desc: "Acesse de qualquer lugar. O sistema funciona perfeitamente no celular, tablet e desktop.",
-    items: ["Design adaptável", "PWA instalável", "Offline progressivo"]
-  },
-  {
-    icon: Zap, title: "Atendimento Rápido",
-    desc: "Fluxo otimizado para reduzir o tempo de espera e aumentar a produtividade da equipe.",
-    items: ["Senha dinâmica", "Encaminhamento ágil", "Notificações sonoras"]
-  }
 ]
 
 const faqs = [
-  { q: "O sistema é gratuito?", a: "Sim! Atualmente estamos em fase de implantação e o acesso é totalmente gratuito. Você paga apenas R$ 0,00 — sem pegadinhas." },
-  { q: "Precisa instalar algum software?", a: "Não. O VetHub é 100% online, funciona direto do navegador. Basta fazer o cadastro e começar a usar." },
-  { q: "Os dados da minha clínica ficam seguros?", a: "Sim. Utilizamos Supabase como banco de dados, com autenticação segura e políticas de acesso por linha (RLS). Seus dados são protegidos." },
-  { q: "Posso usar no celular?", a: "Sim! O sistema é responsivo e pode ser instalado como um aplicativo (PWA) no seu celular ou tablet." },
-  { q: "Como cadastro minha equipe?", a: "Entre em contato com o administrador da sua clínica para criar os acessos. Cada usuário tem permissões específicas." },
-  { q: "Funciona para clínicas de grande porte?", a: "Com certeza. O VetHub foi desenvolvido pensando em fluxos intensos, com fila de espera, múltiplos consultórios e painéis de TV simultâneos." },
-  { q: "Esqueci minha senha, o que faço?", a: "Procure o administrador do VetHub para resetar sua senha. Se você for funcionário de uma clínica parceira, precisaremos de uma comprovação de que faz parte do estabelecimento antes de realizar o reset." },
+  {
+    question: "O VetHub precisa ser instalado?",
+    answer: "Não. O VetHub é acessado pelo navegador, sem exigir a instalação de um programa tradicional no computador."
+  },
+  {
+    question: "Posso acessar pelo celular ou tablet?",
+    answer: "A interface foi construída para se adaptar a diferentes tamanhos de tela. A experiência pode variar conforme o módulo e o dispositivo."
+  },
+  {
+    question: "Como minha equipe recebe acesso?",
+    answer: "Os acessos são organizados pela administração da plataforma, com perfis e permissões definidos para cada usuário."
+  },
+  {
+    question: "O VetHub atende mais de uma unidade?",
+    answer: "A plataforma possui estrutura para empresas e unidades, permitindo organizar a operação conforme os acessos configurados."
+  },
+  {
+    question: "Como conheço o sistema?",
+    answer: "Use o botão de acesso para entrar na plataforma. Caso ainda não tenha credenciais, procure o responsável pela implantação do VetHub."
+  },
 ]
 
-const plans = [
-  {
-    name: "Básico", price: "R$ 0,00", popular: false,
-    features: [
-      "Fila de espera inteligente",
-      "Prontuários de pacientes",
-      "Agendamento de consultas",
-      "Painéis de TV",
-      "Suporte por email"
-    ]
-  },
-  {
-    name: "Profissional", price: "R$ 0,00", popular: true,
-    features: [
-      "Tudo do Básico",
-      "Relatórios e métricas",
-      "Múltiplos consultórios",
-      "Integração com exames",
-      "Suporte prioritário"
-    ]
-  },
-  {
-    name: "Enterprise", price: "R$ 0,00", popular: false,
-    features: [
-      "Tudo do Profissional",
-      "Auditoria completa",
-      "API de integração",
-      "Personalização de marca",
-      "Gerente de conta dedicado"
-    ]
-  }
-]
-
-const team = [
-  {
-    name: "Vitor Santos", role: "Desenvolvedor Full Stack",
-    bio: "Criador do VetHub. Especialista em sistemas web modernos com foco em experiência do usuário e performance.",
-    links: { github: "https://github.com/vihisantos", portfolio: "https://vihisantos.github.io/My.Portfolio/", linkedin: "https://www.linkedin.com/in/vihisantos/" },
-    unidade: "Gestão Piracicaba - SP",
-    image: "/team/vitor.png",
-    video: "/team/koda.mp4"
-  },
-  {
-    name: "Ingrid Brito", role: "Desenvolvedora Full Stack",
-    bio: "Criadora do VetHub. Apaixonada por tecnologia e soluções que transformam o dia a dia das clínicas veterinárias.",
-    links: { github: "https://github.com/IngridBrito", portfolio: "https://ingridbrito.github.io/ingrid-portfolio/", linkedin: "https://www.linkedin.com/in/ingrid-brito-5957b2333/" },
-    unidade: "Gestão Grande São Paulo Capital",
-    image: "/team/ingrid.png",
-    video: "/team/cat.mp4"
-  }
-]
-
-const stats = [
-  { icon: Heart, value: 120, suffix: "+", label: "Clínicas atendidas" },
-  { icon: Users, value: 15, suffix: "k+", label: "Pacientes registrados", k: true },
-  { icon: Activity, value: 98, suffix: "%", label: "Satisfação" },
-  { icon: Clock, value: 3, suffix: "s", label: "Tempo médio de resposta" },
-]
-
-const testimonials = [
-  {
-    quote: "O VetHub transformou a forma como organizamos nossa clínica. A fila de espera inteligente e os painéis de TV fizeram toda a diferença no atendimento.",
-    author: "Dra. Ana Beatriz", clinic: "Clínica VetCare, São Paulo"
-  },
-  {
-    quote: "Reduzimos o tempo de espera dos pacientes em mais de 40% desde que implementamos o VetHub. Simplesmente essencial para nossa rotina.",
-    author: "Dr. Carlos Mendes", clinic: "Hospital Animal, Campinas"
-  },
-  {
-    quote: "A interface é incrivelmente intuitiva. Em uma semana toda a equipe já estava usando sem dificuldade. Recomendo de olhos fechados.",
-    author: "Dra. Juliana Costa", clinic: "PetCare Center, Ribeirão Preto"
-  }
-]
-
-const howItWorks = [
-  {
-    step: 1,
-    icon: ClipboardList,
-    title: "Fale com nosso time",
-    desc: "Entre em contato com nosso time de vendas, conheça o sistema e comece a usar."
-  },
-  {
-    step: 2,
-    icon: Settings,
-    title: "Configure o sistema",
-    desc: "Personalize a fila de espera, cadastre sua equipe e configure os prontuários e agendamentos."
-  },
-  {
-    step: 3,
-    icon: Zap,
-    title: "Comece a atender",
-    desc: "A fila inteligente cuida do fluxo. Seus pacientes são chamados automaticamente — é só atender."
-  }
-]
-
-const containerVariants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.08 } }
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] as const } }
-}
-
-function AnimatedCounter({ target, suffix = "", k = false }: { target: number; suffix?: string; k?: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const inView = useInView(ref, { once: true, margin: "-60px" })
-  const [count, setCount] = useState(0)
-
-  useEffect(() => {
-    if (!inView) return
-    const duration = 2000
-    const steps = 30
-    const increment = target / steps
-    let current = 0
-    const timer = setInterval(() => {
-      current += increment
-      if (current >= target) {
-        setCount(target)
-        clearInterval(timer)
-      } else {
-        setCount(Math.floor(current))
-      }
-    }, duration / steps)
-    return () => clearInterval(timer)
-  }, [inView, target])
-
-  return <span ref={ref}>{k ? (count / 1000).toFixed(1).replace(".", ",") : count}{suffix}</span>
-}
-
-function FAQItem({ question, answer, open, onToggle }: { question: string; answer: string; open: boolean; onToggle: () => void }) {
+function Brand({ light = false }: { light?: boolean }) {
   return (
-    <motion.div
-      layout
-      className="rounded-2xl overflow-hidden"
-      style={{ background: "#f4f1ec", border: "1px solid rgba(0,0,0,0.06)", boxShadow: "0 1px 3px rgba(0,0,0,0.02)" }}
-    >
-      <button
-        onClick={onToggle}
-        className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-[#f8f7f4]"
-      >
-        <span className="text-[#2d3a2d]/80 font-medium text-sm">{question}</span>
-        <motion.div
-          animate={{ rotate: open ? 180 : 0 }}
-          transition={{ duration: 0.3, ease: "easeInOut" }}
-        >
-          <ChevronDown className="w-4 h-4 text-[#6b8e6b]" />
-        </motion.div>
-      </button>
-      <motion.div
-        animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
-        transition={{ duration: 0.3, ease: "easeInOut" }}
-        className="overflow-hidden"
-      >
-        <p className="px-6 pb-5 text-[#2d3a2d]/50 text-sm leading-relaxed">{answer}</p>
-      </motion.div>
-    </motion.div>
+    <span className="inline-flex items-center gap-2.5">
+      <span className={`flex h-10 w-10 items-center justify-center rounded-2xl ${light ? "bg-white/10 text-[#c5dfc8]" : "bg-[#e7efe7] text-[#24543b]"}`}>
+        <PawPrint size={21} strokeWidth={2.1} />
+      </span>
+      <span className="flex flex-col leading-none">
+        <span className={`text-lg font-bold tracking-tight ${light ? "text-white" : "text-[#183b2b]"}`}>VetHub</span>
+        <span className={`mt-1 text-[10px] font-medium tracking-[0.16em] uppercase ${light ? "text-white/45" : "text-[#66806e]"}`}>Gestão veterinária</span>
+      </span>
+    </span>
   )
 }
 
-function SectionTitle({ badge, title, desc }: { badge?: string; title: string; desc: string }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className="text-center mb-16"
-    >
-      {badge && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-5 text-xs font-medium"
-          style={{ background: "rgba(107,142,107,0.08)", border: "1px solid rgba(107,142,107,0.15)", color: "#6b8e6b" }}
-        >
-          {badge === "precos" ? <Zap className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
-          {badge === "precos" ? "Simulação de preços" : badge === "funcionalidades" ? "Tudo que sua clínica precisa" : badge}
-        </motion.div>
-      )}
-      <h2 className="text-3xl sm:text-4xl font-bold text-[#2d3a2d] tracking-tight mb-4">{title}</h2>
-      <p className="text-[#2d3a2d]/40 max-w-xl mx-auto text-sm leading-relaxed">{desc}</p>
-    </motion.div>
-  )
-}
-
-function FadeInView({ children, delay = 0, className = "", style }: { children: React.ReactNode; delay?: number; className?: string; style?: React.CSSProperties }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6, delay, ease: [0.25, 0.46, 0.45, 0.94] as const }}
-      className={className}
-      style={style}
-    >
-      {children}
-    </motion.div>
-  )
-}
-
-function DashboardMockup() {
-  const [searchText, setSearchText] = useState("")
-  const [showToast, setShowToast] = useState(false)
-  const searchTarget = "Buscar paciente..."
-
-  useEffect(() => {
-    let idx = 0
-    const typeInterval = setInterval(() => {
-      if (idx < searchTarget.length) {
-        setSearchText(searchTarget.slice(0, idx + 1))
-        idx++
-      } else {
-        clearInterval(typeInterval)
-      }
-    }, 80)
-    return () => clearInterval(typeInterval)
-  }, [])
-
-  useEffect(() => {
-    const toastTimer = setTimeout(() => setShowToast(true), 2500)
-    const hideTimer = setTimeout(() => setShowToast(false), 5000)
-    return () => { clearTimeout(toastTimer); clearTimeout(hideTimer) }
-  }, [])
-
-  return (
-    <div className="w-full max-w-4xl mx-auto rounded-2xl overflow-hidden shadow-2xl relative" style={{ border: "1px solid rgba(0,0,0,0.06)", background: "#f4f1ec" }}>
-      {/* Rotating gradient border effect */}
-      <div className="absolute -inset-[1px] rounded-2xl opacity-40 pointer-events-none" style={{ background: "conic-gradient(from 0deg, transparent, rgba(107,142,107,0.3), transparent, rgba(107,142,107,0.2), transparent)", animation: "spin 8s linear infinite" }} />
-      <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
-
-      {/* Browser top bar */}
-      <div className="relative flex items-center gap-2 px-5 py-3.5 z-10" style={{ background: "#e8e4de", borderBottom: "1px solid rgba(0,0,0,0.04)" }}>
-        <div className="w-3 h-3 rounded-full" style={{ background: "#ef4444" }} />
-        <div className="w-3 h-3 rounded-full" style={{ background: "#f59e0b" }} />
-        <div className="w-3 h-3 rounded-full" style={{ background: "#10b981" }} />
-        <div className="ml-4 flex-1 max-w-md mx-auto rounded-lg py-1.5 px-3 text-center text-xs" style={{ background: "rgba(255,255,255,0.5)", color: "rgba(45,58,45,0.3)" }}>
-          app.vethub.com.br
-        </div>
-      </div>
-
-      {/* Dashboard layout */}
-      <div className="relative flex h-[400px] sm:h-[480px] z-10">
-        {/* Sidebar */}
-        <div className="w-16 sm:w-56 p-4 shrink-0 hidden sm:flex flex-col gap-1" style={{ background: "#2d3a2d", borderRight: "1px solid rgba(255,255,255,0.06)" }}>
-          <div className="flex items-center gap-2.5 px-3 py-2.5 mb-6 rounded-lg" style={{ background: "rgba(255,255,255,0.06)" }}>
-            <PawPrint className="w-4 h-4" style={{ color: "#8bb88b" }} />
-            <span className="text-white text-xs font-semibold hidden sm:inline">VetHub</span>
-          </div>
-          {["Fila", "Prontuários", "Agendamentos", "Relatórios"].map((item, i) => (
-            <div
-              key={item}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs transition-colors"
-              style={{ background: i === 0 ? "rgba(255,255,255,0.08)" : "transparent", color: i === 0 ? "white" : "rgba(255,255,255,0.4)" }}
-            >
-              <span className="w-4 h-4 flex items-center justify-center">
-                {i === 0 && <ClipboardList className="w-3.5 h-3.5" />}
-                {i === 1 && <Users className="w-3.5 h-3.5" />}
-                {i === 2 && <Calendar className="w-3.5 h-3.5" />}
-                {i === 3 && <BarChart3 className="w-3.5 h-3.5" />}
-              </span>
-              <span className="hidden sm:inline">{item}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Main content */}
-        <div className="flex-1 p-5 overflow-hidden">
-          <div className="flex items-center justify-between mb-5">
-            <div>
-              <div className="h-3 w-28 rounded-full mb-2" style={{ background: "rgba(45,58,45,0.1)" }} />
-              <div className="h-2.5 w-40 rounded-full" style={{ background: "rgba(45,58,45,0.06)" }} />
-            </div>
-            <div className="flex gap-2">
-              <div className="h-8 w-20 rounded-lg flex items-center justify-center gap-1.5" style={{ background: "rgba(45,58,45,0.08)" }}>
-                <Search className="w-3 h-3" style={{ color: "rgba(45,58,45,0.3)" }} />
-                <span className="text-[10px]" style={{ color: "rgba(45,58,45,0.3)" }}>{searchText}<span className="animate-pulse">|</span></span>
-              </div>
-              <div className="h-8 w-20 rounded-lg flex items-center justify-center gap-1.5" style={{ background: "#2d3a2d" }}>
-                <Plus className="w-3 h-3 text-white" />
-                <span className="text-white text-[10px] hidden sm:inline">Novo</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Queue items */}
-          <div className="space-y-3">
-            {[
-              { priority: "red", name: "Thor", tutor: "Carlos Silva", senha: "A001", specie: "🐕", highlight: true },
-              { priority: "yellow", name: "Luna", tutor: "Mariana Souza", senha: "A002", specie: "🐱", highlight: false },
-              { priority: "green", name: "Bolinha", tutor: "Pedro Alves", senha: "A003", specie: "🐕", highlight: false },
-              { priority: "green", name: "Pipoca", tutor: "Ana Costa", senha: "A004", specie: "🐰", highlight: false },
-            ].map((pet, idx) => (
-              <motion.div
-                key={pet.senha}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 + idx * 0.15 }}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl transition-all"
-                style={{
-                  background: pet.highlight ? "rgba(239,68,68,0.04)" : "rgba(255,255,255,0.6)",
-                  border: pet.highlight ? "1px solid rgba(239,68,68,0.12)" : "1px solid rgba(0,0,0,0.04)",
-                }}
-              >
-                <span className="text-sm">{pet.specie}</span>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-sm text-[#2d3a2d]">{pet.name}</span>
-                    <span className="text-[11px] px-1.5 py-0.5 rounded-full font-semibold" style={{
-                      background: pet.priority === "red" ? "rgba(239,68,68,0.1)" : pet.priority === "yellow" ? "rgba(245,158,11,0.1)" : "rgba(16,185,129,0.1)",
-                      color: pet.priority === "red" ? "#ef4444" : pet.priority === "yellow" ? "#f59e0b" : "#10b981",
-                    }}>
-                      {pet.priority === "red" ? "Urgente" : pet.priority === "yellow" ? "Média" : "Normal"}
-                    </span>
-                  </div>
-                  <div className="text-xs" style={{ color: "rgba(45,58,45,0.35)" }}>{pet.tutor}</div>
-                </div>
-                <div className="text-sm font-bold" style={{ color: "#6b8e6b" }}>{pet.senha}</div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-        {/* Animated cursor */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, x: [0, 20, 40, 60], y: [0, 10, 5, 15] }}
-          transition={{ duration: 3, delay: 1.5, ease: "easeInOut" }}
-          className="absolute hidden sm:block pointer-events-none"
-          style={{ top: "100px", right: "120px", zIndex: 20 }}
-        >
-          <MousePointer2 className="w-4 h-4 drop-shadow-md" style={{ color: "#2d3a2d" }} />
-        </motion.div>
-
-        {/* Toast notification */}
-        <AnimatePresence>
-          {showToast && (
-            <motion.div
-              initial={{ opacity: 0, y: 20, x: 20 }}
-              animate={{ opacity: 1, y: 0, x: 0 }}
-              exit={{ opacity: 0, y: 10 }}
-              className="absolute bottom-6 right-6 z-20 flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg"
-              style={{ background: "white", border: "1px solid rgba(0,0,0,0.06)" }}
-            >
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "rgba(239,68,68,0.1)" }}>
-                <Bell className="w-4 h-4" style={{ color: "#ef4444" }} />
-              </div>
-              <div>
-                <p className="text-[11px] font-semibold text-[#2d3a2d]">Chamando: Thor</p>
-                <p className="text-[10px]" style={{ color: "rgba(45,58,45,0.4)" }}>Consultório 2 — Prioridade urgente</p>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </div>
-  )
-}
-
-function Settings(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  )
-}
-
-function MobileMenuDrawer({ open, onClose, onNavigate, scrollTo }: { open: boolean; onClose: () => void; onNavigate: (path: string) => void; scrollTo: (id: string) => void }) {
-  const navItems = [
-    { label: "Funcionalidades", id: "funcionalidades" },
-    { label: "Como Funciona", id: "como-funciona" },
-    { label: "Quem Somos", id: "quem-somos" },
-    { label: "Preços", id: "precos" },
-    { label: "FAQ", id: "faq" },
-    { label: "Contato", id: "contato" },
+function DashboardPreview() {
+  const rows = [
+    { name: "Paciente em atendimento", detail: "Consultório 02", status: "Em andamento", tone: "green" },
+    { name: "Aguardando triagem", detail: "Recepção", status: "Aguardando", tone: "amber" },
+    { name: "Próximo agendamento", detail: "Agenda do dia", status: "Confirmado", tone: "blue" },
   ]
 
   return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 z-[60] bg-black/30 backdrop-blur-sm"
-          />
-          <motion.div
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed top-0 right-0 bottom-0 z-[70] w-72 flex flex-col"
-            style={{ background: "#f8f7f4", borderLeft: "1px solid rgba(0,0,0,0.06)" }}
-          >
-            <div className="flex items-center justify-between p-6 pb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "rgba(107,142,107,0.12)" }}>
-                  <PawPrint className="w-4 h-4" style={{ color: "#6b8e6b" }} />
-                </div>
-                <span className="text-[#2d3a2d] font-semibold text-sm">VetHub</span>
-              </div>
-              <motion.button
-                whileTap={{ scale: 0.9 }}
-                onClick={onClose}
-                className="w-8 h-8 rounded-lg flex items-center justify-center"
-                style={{ background: "rgba(45,58,45,0.06)" }}
-              >
-                <X className="w-4 h-4 text-[#2d3a2d]" />
-              </motion.button>
+    <div className="relative mx-auto w-full max-w-[620px]">
+      <div className="absolute -inset-5 rounded-[2.5rem] bg-[#b8d0bd]/20 blur-3xl" />
+      <div className="relative overflow-hidden rounded-[1.7rem] border border-[#dce6dd] bg-white shadow-[0_32px_90px_-35px_rgba(20,54,36,0.35)]">
+        <div className="flex items-center justify-between border-b border-[#edf1ed] px-5 py-4">
+          <div className="flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#e9a19a]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#e9ca8b]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#9bc5a4]" />
+          </div>
+          <span className="rounded-full bg-[#f4f7f4] px-3 py-1.5 text-[10px] font-medium text-[#819286]">Prévia ilustrativa da plataforma</span>
+          <span className="hidden text-xs text-[#8b9a8e] sm:block">VetHub</span>
+        </div>
+        <div className="grid min-h-[340px] grid-cols-[82px_1fr] sm:grid-cols-[150px_1fr]">
+          <aside className="bg-[#183b2b] p-3 sm:p-4">
+            <div className="mb-7 flex items-center justify-center gap-2 rounded-xl bg-white/10 px-2 py-3 sm:justify-start">
+              <PawPrint size={17} className="text-[#b9d5bf]" />
+              <span className="hidden text-xs font-semibold text-white sm:block">VetHub</span>
             </div>
-
-            <div className="flex-1 px-4 py-2 space-y-1">
-              {navItems.map((item, i) => (
-                <motion.button
-                  key={item.id}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.1 + i * 0.06, ease: [0.25, 0.46, 0.45, 0.94] }}
-                  onClick={() => { scrollTo(item.id); onClose() }}
-                  className="w-full text-left px-4 py-3 rounded-xl text-sm font-medium relative overflow-hidden group"
-                  style={{ color: "rgba(45,58,45,0.6)" }}
-                >
-                  <span className="absolute inset-0 rounded-xl bg-[rgba(107,142,107,0.06)] scale-0 group-hover:scale-100 transition-transform duration-300 ease-out origin-left" />
-                  <span className="relative z-10 inline-flex items-center gap-2">
-                    {item.label}
-                    <ArrowRight className="w-3 h-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" style={{ color: "#6b8e6b" }} />
-                  </span>
-                </motion.button>
+            {[
+              { icon: ClipboardList, label: "Atendimento", active: true },
+              { icon: FileHeart, label: "Prontuários" },
+              { icon: CalendarDays, label: "Agenda" },
+              { icon: Users, label: "Equipe" },
+            ].map((item) => (
+              <div key={item.label} className={`mb-2 flex items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-[10px] sm:justify-start sm:text-xs ${item.active ? "bg-white/12 text-white" : "text-white/50"}`}>
+                <item.icon size={15} />
+                <span className="hidden sm:block">{item.label}</span>
+              </div>
+            ))}
+          </aside>
+          <div className="bg-[#f7f9f7] p-4 sm:p-6">
+            <div className="mb-5 flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-[0.15em] text-[#91a095]">Visão geral</p>
+                <h3 className="mt-1 text-base font-bold text-[#234332] sm:text-xl">Rotina da clínica</h3>
+              </div>
+              <span className="rounded-lg border border-[#e5ece6] bg-white px-2.5 py-2 text-[10px] text-[#66806e]">Hoje</span>
+            </div>
+            <div className="mb-4 grid grid-cols-3 gap-2">
+              {[
+                { label: "Na fila", value: "—", icon: Clock3 },
+                { label: "Agendados", value: "—", icon: CalendarDays },
+                { label: "Em atendimento", value: "—", icon: Stethoscope },
+              ].map((metric) => (
+                <div key={metric.label} className="rounded-xl border border-[#e9efea] bg-white p-2.5 sm:p-3">
+                  <metric.icon size={14} className="mb-2 text-[#73927b]" />
+                  <p className="text-lg font-bold text-[#244432] sm:text-xl">{metric.value}</p>
+                  <p className="text-[9px] text-[#91a095] sm:text-[10px]">{metric.label}</p>
+                </div>
               ))}
             </div>
-
-            <div className="p-4 space-y-3">
-              <motion.button
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => { onNavigate("/login"); onClose() }}
-                className="w-full text-sm font-semibold px-5 py-3 rounded-xl transition-all duration-200"
-                style={{ background: "#2d3a2d", color: "white" }}
-              >
-                Entrar no sistema
-              </motion.button>
+            <div className="overflow-hidden rounded-xl border border-[#e9efea] bg-white">
+              <div className="border-b border-[#edf1ed] px-3 py-3 text-xs font-semibold text-[#3e5c48]">Acompanhamento</div>
+              {rows.map((row) => (
+                <div key={row.name} className="flex items-center justify-between gap-2 border-b border-[#f0f3f0] px-3 py-3 last:border-0">
+                  <div className="min-w-0">
+                    <p className="truncate text-[10px] font-semibold text-[#405b49] sm:text-xs">{row.name}</p>
+                    <p className="mt-1 text-[9px] text-[#9aa69c]">{row.detail}</p>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2 py-1 text-[8px] font-medium sm:text-[9px] ${row.tone === "green" ? "bg-[#e9f3eb] text-[#477653]" : row.tone === "amber" ? "bg-[#fbf2df] text-[#9a793c]" : "bg-[#eaf0f8] text-[#55769d]"}`}>{row.status}</span>
+                </div>
+              ))}
             </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+            <p className="mt-3 text-[9px] text-[#a3ada5]">Elementos demonstrativos. Os dados reais aparecem após o acesso.</p>
+          </div>
+        </div>
+      </div>
+      <div className="absolute -bottom-5 -left-4 hidden items-center gap-3 rounded-2xl border border-[#e3ebe4] bg-white px-4 py-3 shadow-xl sm:flex">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eaf2eb] text-[#3f7650]"><ShieldCheck size={18} /></span>
+        <span><span className="block text-xs font-semibold text-[#294936]">Acesso organizado</span><span className="mt-1 block text-[10px] text-[#8b9a8e]">Perfis e unidades</span></span>
+      </div>
+    </div>
   )
 }
 
 export default function Landing() {
   const navigate = useNavigate()
   const { user, loading, role } = useAuth()
-  const [openFaq, setOpenFaq] = useState<number | null>(null)
-  const [testimonialIdx, setTestimonialIdx] = useState(0)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [showBackToTop, setShowBackToTop] = useState(false)
-  const [activeSection, setActiveSection] = useState("")
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [servicesOpen, setServicesOpen] = useState(false)
+  const [openFaq, setOpenFaq] = useState<number | null>(0)
   const [scrolled, setScrolled] = useState(false)
-  const { scrollYProgress } = useScroll()
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.12], [1, 0])
-  const heroScale = useTransform(scrollYProgress, [0, 0.12], [1, 0.95])
 
   useEffect(() => {
     if (!loading && user) {
-      if (role === "admin") {
-        navigate("/admin", { replace: true })
-      } else {
-        navigate(getSavedUnidade() ? "/recepcao" : "/selecionar-unidade")
-      }
+      if (role === "admin") navigate("/admin", { replace: true })
+      else navigate(getSavedUnidade() ? "/recepcao" : "/selecionar-unidade", { replace: true })
     }
   }, [user, loading, role, navigate])
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setTestimonialIdx((prev) => (prev + 1) % testimonials.length)
-    }, 5000)
-    return () => clearInterval(interval)
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    setShowBackToTop(latest > 0.15)
-    setScrolled(latest > 0.02)
-  })
-
-  useEffect(() => {
-    const sectionIds = ["funcionalidades", "como-funciona", "quem-somos", "precos", "faq", "contato"]
-    const observers: IntersectionObserver[] = []
-
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id)
-      if (!el) return
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) setActiveSection(id)
-        },
-        { rootMargin: "-40% 0px -40% 0px", threshold: 0 }
-      )
-      observer.observe(el)
-      observers.push(observer)
-    })
-
-    return () => observers.forEach((o) => o.disconnect())
-  }, [])
-
-  const scrollTo = useCallback((id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
-  }, [])
+  const goTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })
+    setMenuOpen(false)
+  }
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "#f8f7f4" }}>
-        <motion.div
-          animate={{ opacity: [0.3, 1, 0.3] }}
-          transition={{ duration: 1.5, repeat: Infinity }}
-          className="text-[#2d3a2d]/40 text-sm"
-        >
-          Carregando...
-        </motion.div>
+      <div className="flex min-h-screen items-center justify-center bg-[#f7f8f5]">
+        <div className="flex items-center gap-3 text-sm font-medium text-[#6d8272]">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-[#4f805c]" />
+          Preparando o VetHub...
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen" style={{ background: "#e8e4de" }}>
-      <style>{`
-        html { scroll-behavior: smooth; }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #e8e4de; }
-        ::-webkit-scrollbar-thumb { background: rgba(107,142,107,0.25); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(107,142,107,0.4); }
-        .scrollbar-hide::-webkit-scrollbar { display: none; }
-        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-        @keyframes dots {
-          0% { background-position: 0 0; }
-          100% { background-position: 40px 40px; }
-        }
-        .hero-dots {
-          background-image: radial-gradient(circle, rgba(107,142,107,0.08) 1px, transparent 1px);
-          background-size: 40px 40px;
-          animation: dots 20s linear infinite;
-        }
-      `}</style>
-
-      <MobileMenuDrawer
-        open={mobileMenuOpen}
-        onClose={() => setMobileMenuOpen(false)}
-        onNavigate={(path) => navigate(path)}
-        scrollTo={scrollTo}
-      />
-
-      {/* ===== NAVBAR ===== */}
-      <motion.nav
-        initial={{ y: -20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
-        className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
-        style={{
-          background: scrolled ? "rgba(232,228,222,0.95)" : "rgba(232,228,222,0.88)",
-          backdropFilter: "blur(16px)",
-          borderBottom: "1px solid rgba(0,0,0,0.06)",
-          boxShadow: scrolled ? "0 1px 12px rgba(0,0,0,0.04)" : "none",
-        }}
-      >
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-          <motion.button
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex items-center gap-2.5 group"
-            whileHover={{ scale: 1.02 }}
-          >
-            <motion.div
-              className="w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300"
-              style={{ background: "rgba(107,142,107,0.12)" }}
-              whileHover={{ rotate: [0, -8, 8, 0], background: "rgba(107,142,107,0.18)" }}
-              transition={{ duration: 0.4 }}
-            >
-              <PawPrint className="w-4 h-4 transition-colors duration-300" style={{ color: "#6b8e6b" }} />
-            </motion.div>
-            <div className="flex flex-col leading-none">
-              <span className="text-[#2d3a2d] font-semibold text-sm tracking-tight">VetHub</span>
-              <span className="text-[#2d3a2d]/35 text-[9px] tracking-wide">Gestão Veterinária</span>
-            </div>
-          </motion.button>
-          <div className="hidden md:flex items-center gap-2">
-            {[
-              { label: "Funcionalidades", id: "funcionalidades" },
-              { label: "Como Funciona", id: "como-funciona" },
-              { label: "Quem Somos", id: "quem-somos" },
-              { label: "Preços", id: "precos" },
-              { label: "FAQ", id: "faq" },
-              { label: "Contato", id: "contato" },
-            ].map((item, i) => {
-              const isActive = activeSection === item.id
-              return (
-                <motion.button
-                  key={item.id}
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 + i * 0.06, ease: [0.25, 0.46, 0.45, 0.94] }}
-                  onClick={() => scrollTo(item.id)}
-                  className="relative px-3.5 py-2 rounded-lg text-sm overflow-hidden group"
-                  style={{ color: isActive ? "#2d3a2d" : "rgba(45,58,45,0.45)", fontWeight: isActive ? 600 : 400 }}
-                >
-                  {/* Hover background pill */}
-                  <motion.div
-                    className="absolute inset-0 rounded-lg"
-                    initial={false}
-                    animate={{
-                      backgroundColor: isActive ? "rgba(107,142,107,0.08)" : "rgba(107,142,107,0)",
-                      scale: isActive ? 1 : 0.8,
-                    }}
-                    whileHover={{ backgroundColor: "rgba(107,142,107,0.06)", scale: 1 }}
-                    transition={{ duration: 0.25, ease: "easeOut" }}
-                  />
-                  {/* Text */}
-                  <span className="relative z-10 inline-block transition-transform duration-200 group-hover:-translate-y-0.5">
-                    {item.label}
-                  </span>
-                  {/* Underline indicator */}
-                  {isActive && (
-                    <motion.div
-                      layoutId="navIndicator"
-                      className="absolute bottom-1 left-3 right-3 h-[2px] rounded-full"
-                      style={{ background: "linear-gradient(90deg, #6b8e6b, #4a7a4a)" }}
-                      transition={{ type: "spring", stiffness: 400, damping: 28 }}
-                    />
-                  )}
-                  {/* Hover underline */}
-                  <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-0 h-[2px] rounded-full group-hover:w-[60%] transition-all duration-300 ease-out" style={{ background: "rgba(107,142,107,0.25)" }} />
-                </motion.button>
-              )
-            })}
-            <motion.button
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.4 }}
-              whileHover={{ scale: 1.04, boxShadow: "0 6px 20px rgba(45,58,45,0.18)" }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => navigate("/login")}
-              className="text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors duration-200 relative overflow-hidden group"
-              style={{ background: "#2d3a2d", color: "white" }}
-            >
-              <span className="relative z-10">Entrar</span>
-              <div className="absolute inset-0 bg-[#3d4a3d] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left rounded-xl" />
-            </motion.button>
-          </div>
-          <div className="flex items-center gap-3 md:hidden">
-            <motion.button
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              onClick={() => navigate("/login")}
-              className="text-sm font-medium px-4 py-2 rounded-xl"
-              style={{ background: "rgba(45,58,45,0.08)", color: "#2d3a2d" }}
-            >
-              Entrar
-            </motion.button>
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setMobileMenuOpen(true)}
-              className="w-10 h-10 rounded-xl flex items-center justify-center"
-              style={{ background: "rgba(45,58,45,0.08)" }}
-            >
-              <Menu className="w-5 h-5 text-[#2d3a2d]" />
-            </motion.button>
-          </div>
-        </div>
-      </motion.nav>
-
-      {/* ===== HERO ===== */}
-      <motion.section
-        style={{ opacity: heroOpacity, scale: heroScale }}
-        className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24"
-      >
-        {/* Dots pattern background */}
-        <div className="absolute inset-0 hero-dots pointer-events-none" />
-
-        <div className="absolute inset-0 pointer-events-none">
-          <motion.div
-            animate={{ scale: [1, 1.1, 1], rotate: [0, 2, 0], x: [0, 10, 0] }}
-            transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-20 -left-20 w-80 h-80 rounded-full opacity-[0.05]"
-            style={{ background: "radial-gradient(circle, #6b8e6b 0%, transparent 70%)" }}
-          />
-          <motion.div
-            animate={{ scale: [1, 1.15, 1], rotate: [0, -2, 0], y: [0, -15, 0] }}
-            transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute bottom-20 -right-20 w-[500px] h-[500px] rounded-full opacity-[0.05]"
-            style={{ background: "radial-gradient(circle, #6b8e6b 0%, transparent 70%)" }}
-          />
-          <motion.div
-            animate={{ scale: [1, 1.05, 1] }}
-            transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full opacity-[0.03]"
-            style={{ background: "radial-gradient(circle, #4a7a4a 0%, transparent 60%)" }}
-          />
-          <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse 70% 40% at 50% 40%, rgba(107,142,107,0.06) 0%, transparent 100%)" }} />
-        </div>
-
-        <div className="relative z-10 flex flex-col items-center text-center px-6 w-full">
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="w-full"
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-8 text-xs font-medium relative overflow-hidden"
-              style={{ background: "rgba(107,142,107,0.08)", border: "1px solid rgba(107,142,107,0.15)", color: "#6b8e6b" }}
-            >
-              <motion.div
-                animate={{ x: [-20, 200] }}
-                transition={{ duration: 3, repeat: Infinity, ease: "linear", repeatDelay: 2 }}
-                className="absolute inset-0 w-8 h-full opacity-30"
-                style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent)" }}
-              />
-              <Sparkles className="w-3.5 h-3.5" />
-              Sistema de gestão veterinária
-            </motion.div>
-
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
-              className="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-xl relative"
-              style={{ background: "white", border: "1px solid rgba(0,0,0,0.04)" }}
-            >
-              <motion.div
-                animate={{ scale: [1, 1.15, 1] }}
-                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute inset-0 rounded-2xl"
-                style={{ background: "rgba(107,142,107,0.05)" }}
-              />
-              <PawPrint className="w-10 h-10 relative z-10" style={{ color: "#6b8e6b" }} />
-            </motion.div>
-
-            <h1 className="text-5xl sm:text-7xl font-bold tracking-tight mb-5 leading-[1.08]" style={{ color: "#1a2e1a" }}>
-              Gestão veterinária{" "}
-              <span className="text-transparent bg-clip-text" style={{ backgroundImage: "linear-gradient(135deg, #6b8e6b, #3d6b3d, #6b8e6b)", backgroundSize: "200% auto", animation: "shimmer 4s ease-in-out infinite" }}>
-                simplificada
-              </span>
-            </h1>
-            <style>{`@keyframes shimmer { 0%,100% { background-position: 0% center; } 50% { background-position: 200% center; } }`}</style>
-
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              className="text-lg max-w-lg mx-auto mb-10 leading-relaxed"
-              style={{ color: "rgba(26,46,26,0.45)" }}
-            >
-              Organize a fila de espera, gerencie prontuários, agende consultas e exiba tudo nos painéis da sua clínica — de um jeito simples e eficiente.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.7 }}
-              className="flex items-center justify-center gap-4 flex-wrap mb-16"
-            >
-              <motion.button
-                whileHover={{ scale: 1.03, boxShadow: "0 20px 40px rgba(45,58,45,0.2)" }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => navigate("/login")}
-                className="group inline-flex items-center gap-2.5 font-semibold px-8 py-4 rounded-xl transition-all duration-300 shadow-xl"
-                style={{ background: "#2d3a2d", color: "white" }}
-              >
-                Acessar o sistema
-                <motion.div
-                  animate={{ x: [0, 4, 0] }}
-                  transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                >
-                  <ArrowRight className="w-4 h-4" />
-                </motion.div>
-              </motion.button>
-              <motion.button
-                whileHover={{ x: 3 }}
-                onClick={() => scrollTo("funcionalidades")}
-                className="inline-flex items-center gap-2 text-sm font-medium transition-colors"
-                style={{ color: "rgba(26,46,26,0.4)" }}
-              >
-                Ver funcionalidades
-              </motion.button>
-            </motion.div>
-
-            {/* Mockup */}
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.9, ease: "easeOut" }}
-              className="px-4"
-            >
-              <DashboardMockup />
-            </motion.div>
-          </motion.div>
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2, duration: 0.8 }}
-          className="absolute bottom-6 left-1/2 -translate-x-1/2"
-        >
-          <motion.div animate={{ y: [0, 6, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}>
-            <div className="w-5 h-8 rounded-full flex items-start justify-center pt-1.5" style={{ border: "1px solid rgba(45,58,45,0.15)" }}>
-              <div className="w-1 h-2 rounded-full" style={{ background: "rgba(45,58,45,0.25)" }} />
-            </div>
-          </motion.div>
-        </motion.div>
-      </motion.section>
-
-      {/* ===== NÚMEROS ===== */}
-      <section className="px-6 py-24 overflow-hidden" style={{ background: "#ede9e4" }}>
-        <style>{`
-          @keyframes stats-marquee {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-          }
-          .stats-track:hover { animation-play-state: paused; }
-        `}</style>
-        <div className="max-w-5xl mx-auto hidden lg:grid lg:grid-cols-4 gap-8">
-          {stats.map((stat, i) => {
-            const Icon = stat.icon
-            return (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="text-center"
-              >
-                <motion.div
-                  whileHover={{ scale: 1.1, rotate: [0, -5, 5, 0] }}
-                  transition={{ duration: 0.3 }}
-                  className="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-4"
-                  style={{ background: "rgba(107,142,107,0.1)" }}
-                >
-                  <Icon className="w-5 h-5" style={{ color: "#6b8e6b" }} />
-                </motion.div>
-                <div className="text-3xl sm:text-4xl font-bold text-[#2d3a2d] mb-1">
-                  <AnimatedCounter target={stat.value} suffix={stat.suffix} k={!!stat.k} />
-                </div>
-                <p className="text-sm" style={{ color: "rgba(45,58,45,0.45)" }}>{stat.label}</p>
-              </motion.div>
-            )
-          })}
-        </div>
-        <div className="lg:hidden">
-          <div className="stats-track flex gap-8" style={{ animation: "stats-marquee 12s linear infinite", width: "max-content" }}>
-            {[...stats, ...stats].map((stat, i) => {
-              const Icon = stat.icon
-              return (
-                <div key={`${stat.label}-${i}`} className="text-center min-w-[140px] shrink-0">
-                  <div className="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(107,142,107,0.1)" }}>
-                    <Icon className="w-5 h-5" style={{ color: "#6b8e6b" }} />
-                  </div>
-                  <div className="text-3xl sm:text-4xl font-bold text-[#2d3a2d] mb-1">
-                    <AnimatedCounter target={stat.value} suffix={stat.suffix} k={!!stat.k} />
-                  </div>
-                  <p className="text-sm" style={{ color: "rgba(45,58,45,0.45)" }}>{stat.label}</p>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ===== COMO FUNCIONA ===== */}
-      <section id="como-funciona" className="px-6 py-32">
-        <SectionTitle
-          badge="simples e rápido"
-          title="Como funciona"
-          desc="Do cadastro ao primeiro atendimento, tudo é rápido e intuitivo. Três passos para transformar sua clínica."
-        />
-
-        <div className="max-w-4xl mx-auto grid md:grid-cols-3 gap-8 relative">
-          {/* Connecting line (desktop only) */}
-          <div className="hidden md:block absolute top-16 left-[20%] right-[20%] h-px" style={{ background: "linear-gradient(90deg, transparent, rgba(107,142,107,0.2), transparent)" }} />
-
-          {howItWorks.map((step, i) => {
-            const Icon = step.icon
-            return (
-              <motion.div
-                key={step.step}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.6, delay: i * 0.15 }}
-                className="text-center relative"
-              >
-                <motion.div
-                  whileHover={{ scale: 1.1, y: -4 }}
-                  className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-6 relative z-10"
-                  style={{ background: "rgba(107,142,107,0.1)", border: "1px solid rgba(107,142,107,0.12)" }}
-                >
-                  <Icon className="w-7 h-7" style={{ color: "#6b8e6b" }} />
-                </motion.div>
-                <motion.div
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ type: "spring", stiffness: 300, delay: 0.3 + i * 0.15 }}
-                  className="absolute top-0 right-[calc(50%-40px)] w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white z-20"
-                  style={{ background: "#6b8e6b" }}
-                >
-                  {step.step}
-                </motion.div>
-                <h3 className="text-[#2d3a2d] font-semibold text-base mb-2">{step.title}</h3>
-                <p className="text-[#2d3a2d]/40 text-sm leading-relaxed max-w-xs mx-auto">{step.desc}</p>
-              </motion.div>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* ===== FUNCIONALIDADES ===== */}
-      <section id="funcionalidades" className="px-6 py-32" style={{ background: "#ede9e4" }}>
-        <SectionTitle
-          badge="ferramentas pensadas pra você"
-          title="Tudo que sua clínica precisa"
-          desc="Do check-in à saída do paciente, o VetHub acompanha cada etapa do atendimento com ferramentas pensadas para a rotina veterinária."
-        />
-
-        {/* Featured feature - first one */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.7 }}
-          className="max-w-5xl mx-auto mb-8"
-        >
-          <div className="rounded-3xl p-8 sm:p-12 flex flex-col sm:flex-row items-center gap-8" style={{ background: "#f4f1ec", border: "1px solid rgba(0,0,0,0.04)", boxShadow: "0 4px 24px rgba(0,0,0,0.03)" }}>
-            <motion.div
-              whileHover={{ rotate: [0, -5, 5, 0], scale: 1.05 }}
-              className="w-20 h-20 rounded-2xl flex items-center justify-center shrink-0"
-              style={{ background: "rgba(107,142,107,0.1)" }}
-            >
-              <ClipboardList className="w-10 h-10" style={{ color: "#6b8e6b" }} />
-            </motion.div>
-            <div className="text-center sm:text-left">
-              <h3 className="text-[#2d3a2d] font-bold text-xl mb-2">Fila de Espera Inteligente</h3>
-              <p className="text-[#2d3a2d]/40 text-sm leading-relaxed mb-4">Triagem por prioridade com cores, chamada automática por voz (TTS) e exibição em tempo real nos painéis da clínica. Reduza o tempo de espera e organize o fluxo de atendimento.</p>
-              <div className="flex flex-wrap gap-3 justify-center sm:justify-start">
-                {["Prioridade vermelha/amarela/verde", "Chamada por voz (TTS)", "Histórico de chamadas"].map((item) => (
-                  <span key={item} className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full" style={{ background: "rgba(107,142,107,0.08)", color: "#6b8e6b" }}>
-                    <Check className="w-3 h-3" />
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Rest of features */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-          className="max-w-5xl mx-auto grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
-        >
-          {features.slice(1).map((item) => {
-            const Icon = item.icon
-            return (
-              <motion.div
-                key={item.title}
-                variants={itemVariants}
-                whileHover={{ y: -4, transition: { duration: 0.2 }, boxShadow: "0 8px 32px rgba(107,142,107,0.06)" }}
-                className="rounded-2xl p-6"
-                style={{ background: "#f4f1ec", border: "1px solid rgba(0,0,0,0.04)", boxShadow: "0 1px 3px rgba(0,0,0,0.02)" }}
-              >
-                <motion.div
-                  whileHover={{ rotate: [0, -5, 5, 0], scale: 1.1 }}
-                  transition={{ duration: 0.3 }}
-                  className="w-10 h-10 rounded-xl flex items-center justify-center mb-4"
-                  style={{ background: "rgba(107,142,107,0.1)" }}
-                >
-                  <Icon className="w-5 h-5" style={{ color: "#6b8e6b" }} />
-                </motion.div>
-                <h3 className="text-[#2d3a2d] font-semibold text-sm mb-2">{item.title}</h3>
-                <p className="text-[#2d3a2d]/40 text-xs leading-relaxed mb-4">{item.desc}</p>
-                <ul className="space-y-1.5">
-                  {item.items.map((sub) => (
-                    <li key={sub} className="flex items-center gap-2 text-xs" style={{ color: "rgba(107,142,107,0.65)" }}>
-                      <Check className="w-3 h-3 shrink-0" />
-                      {sub}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            )
-          })}
-        </motion.div>
-      </section>
-
-      {/* ===== QUEM SOMOS ===== */}
-      <section id="quem-somos" className="px-6 py-32">
-        <SectionTitle
-          title="Quem somos"
-          desc="Desenvolvemos tecnologia para tornar a gestão do atendimento veterinário mais simples, eficiente e transparente, ajudando clínicas a oferecerem uma experiência cada vez melhor aos seus pacientes e responsáveis."
-        />
-
-        <div className="max-w-4xl mx-auto grid sm:grid-cols-2 gap-8 items-stretch">
-          {team.map((member, i) => (
-            <motion.div
-              key={member.name}
-              initial={{ opacity: 0, y: 50, scale: 0.95 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.7, delay: i * 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-              whileHover={{ 
-                y: -8, 
-                boxShadow: "0 20px 50px rgba(107,142,107,0.15), 0 0 0 1px rgba(107,142,107,0.1)",
-                transition: { duration: 0.3, ease: "easeOut" }
-              }}
-              className="rounded-3xl overflow-hidden text-center flex flex-col items-center cursor-default group"
-              style={{ 
-                background: "linear-gradient(145deg, #f0ece6 0%, #e8e4de 100%)", 
-                border: "1px solid rgba(0,0,0,0.04)",
-                boxShadow: "0 4px 20px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.02)"
-              }}
-            >
-              {/* Cover Video / Header */}
-              <div className="relative w-full h-40 overflow-hidden">
-                {member.video ? (
-                  <video
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  >
-                    <source src={member.video} type="video/mp4" />
-                  </video>
-                ) : (
-                  <div 
-                    className="w-full h-full"
-                    style={{ 
-                      background: "linear-gradient(135deg, rgba(107,142,107,0.15) 0%, rgba(107,142,107,0.05) 100%)" 
-                    }}
-                  />
+    <main className="min-h-screen overflow-hidden bg-[#f7f8f5] text-[#1c3b2b]">
+      <header className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ${scrolled ? "border-[#e3eae3] bg-[#f7f8f5]/95 shadow-[0_8px_30px_-24px_rgba(24,59,43,0.3)] backdrop-blur-xl" : "border-transparent bg-[#f7f8f5]/80 backdrop-blur-md"}`}>
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+          <button onClick={() => { navigate("/"); window.scrollTo({ top: 0, behavior: "smooth" }) }} aria-label="Voltar ao início"><Brand /></button>
+          <nav className="hidden items-center gap-1 lg:flex">
+            <div className="relative">
+              <button type="button" aria-expanded={servicesOpen} onClick={() => setServicesOpen(!servicesOpen)} className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-[#42634c] transition hover:bg-[#eaf0e9]">
+                Serviços <ChevronDown size={15} className={servicesOpen ? "rotate-180 transition-transform" : "transition-transform"} />
+              </button>
+              <AnimatePresence>
+                {servicesOpen && (
+                  <>
+                    <button aria-label="Fechar menu de serviços" className="fixed inset-0 z-40 cursor-default" onClick={() => setServicesOpen(false)} />
+                    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} className="absolute left-1/2 top-full z-50 mt-4 w-[min(94vw,900px)] -translate-x-1/2 rounded-3xl border border-[#e1e9e1] bg-white p-4 shadow-[0_24px_70px_-25px_rgba(24,59,43,0.28)]">
+                      <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+                        {serviceLinks.map((service) => (
+                          <button key={service.slug} onClick={() => { setServicesOpen(false); navigate(`/servicos/${service.slug}`) }} className="flex gap-3 rounded-2xl p-4 text-left transition hover:bg-[#f1f6f1]">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf1ea] text-[#477452]"><service.icon size={19} /></span>
+                            <span><span className="block text-sm font-semibold text-[#294936]">{service.label}</span><span className="mt-1 block text-xs leading-5 text-[#849287]">{service.description}</span></span>
+                          </button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  </>
                 )}
-                <div 
-                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                  style={{ background: "linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.2) 100%)" }}
-                />
-              </div>
-
-              {/* Profile Photo - overlapping the cover */}
-              <div className="relative -mt-16 mb-4 z-10">
-                <motion.div
-                  initial={{ scale: 0.6, opacity: 0, rotate: -10 }}
-                  whileInView={{ scale: 1, opacity: 1, rotate: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: 0.3 + i * 0.15, type: "spring", stiffness: 200 }}
-                  whileHover={{ scale: 1.05 }}
-                  className="w-32 h-32 rounded-2xl overflow-hidden shadow-lg relative"
-                  style={{ 
-                    background: "linear-gradient(135deg, rgba(107,142,107,0.12) 0%, rgba(107,142,107,0.05) 100%)",
-                    boxShadow: "0 8px 32px rgba(107,142,107,0.12), inset 0 1px 0 rgba(255,255,255,0.5), 0 0 0 4px #f0ece6"
-                  }}
-                >
-                  {member.image ? (
-                    <img 
-                      src={member.image} 
-                      alt={member.name}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <span className="text-4xl font-bold" style={{ color: "rgba(107,142,107,0.3)" }}>
-                        {member.name.split(" ").map((n) => n[0]).join("")}
-                      </span>
-                    </div>
-                  )}
-                  <div 
-                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                    style={{ background: "linear-gradient(135deg, rgba(107,142,107,0.1) 0%, transparent 50%)" }}
-                  />
-                </motion.div>
-              </div>
-
-              {/* Content */}
-              <div className="px-8 pb-8 pt-0 flex flex-col items-center flex-1 w-full">
-                <motion.h3 
-                  initial={{ opacity: 0 }}
-                  whileInView={{ opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: 0.5 + i * 0.15 }}
-                  className="text-[#2d3a2d] font-semibold text-lg mb-1"
-                >
-                  {member.name}
-                </motion.h3>
-                <motion.p 
-                  initial={{ opacity: 0 }}
-                  whileInView={{ opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: 0.6 + i * 0.15 }}
-                  className="text-sm mb-3 font-medium" 
-                  style={{ color: "#6b8e6b" }}
-                >
-                  {member.role}
-                </motion.p>
-                <p className="text-[#2d3a2d]/40 text-xs leading-relaxed mb-5 max-w-xs mx-auto">{member.bio}</p>
-                <p className="text-[#2d3a2d]/25 text-xs mb-5">{member.unidade}</p>
-                <div className="flex items-center justify-center gap-3 mt-auto">
-                  {[
-                    { icon: Globe, href: member.links.portfolio },
-                    { icon: GithubIcon, href: member.links.github },
-                    { icon: LinkedinIcon, href: member.links.linkedin },
-                  ].map((link, j) => {
-                    const LinkIcon = link.icon
-                    return (
-                    <motion.a
-                      key={`${member.name}-${j}`}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      initial={{ opacity: 0, y: 10 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.4, delay: 0.8 + i * 0.15 + j * 0.1 }}
-                      whileHover={{ 
-                        scale: 1.2, 
-                        y: -3,
-                        boxShadow: "0 6px 20px rgba(107,142,107,0.2)"
-                      }}
-                      className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300"
-                      style={{ 
-                        background: "rgba(107,142,107,0.08)",
-                        boxShadow: "0 2px 8px rgba(107,142,107,0.08)"
-                      }}
-                    >
-                      <LinkIcon className="w-4 h-4 transition-colors duration-300" style={{ color: "#6b8e6b" }} />
-                    </motion.a>
-                  )
-                })}
-              </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== PREÇOS ===== */}
-      <section id="precos" className="px-6 py-32" style={{ background: "#ede9e4" }}>
-        <SectionTitle
-          badge="precos"
-          title="Planos transparentes"
-          desc="Todos os planos estão avaliados em R$ 0,00 — isso mesmo, você não leu errado. Teste à vontade."
-        />
-
-        <div className="max-w-5xl mx-auto grid sm:grid-cols-3 gap-5">
-          {plans.map((plan, i) => (
-            <motion.div
-              key={plan.name}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              whileHover={{ y: -6, transition: { duration: 0.2 } }}
-              className="relative rounded-2xl p-8"
-              style={{
-                background: plan.popular ? "#f4f1ec" : "#e8e4de",
-                border: plan.popular ? "2px solid rgba(107,142,107,0.2)" : "1px solid rgba(0,0,0,0.04)",
-                boxShadow: plan.popular ? "0 8px 32px rgba(107,142,107,0.08)" : "none",
-              }}
-            >
-              {plan.popular && (
-                <motion.div
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ type: "spring", stiffness: 300, delay: 0.3 }}
-                  className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-semibold"
-                  style={{ background: "#6b8e6b", color: "white" }}
-                >
-                  Mais popular
-                </motion.div>
-              )}
-              <h3 className="text-[#2d3a2d] font-semibold text-lg mb-1">{plan.name}</h3>
-              <div className="mb-6">
-                <span className="text-3xl font-bold text-[#2d3a2d]">{plan.price}</span>
-                <span className="text-[#2d3a2d]/20 text-sm ml-1">/mês</span>
-              </div>
-              <ul className="space-y-3 mb-8">
-                {plan.features.map((f) => (
-                  <motion.li
-                    key={f}
-                    initial={{ opacity: 0, x: -10 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.3 }}
-                    className="flex items-center gap-3 text-sm"
-                    style={{ color: "rgba(45,58,45,0.55)" }}
-                  >
-                    <Check className="w-4 h-4 shrink-0" style={{ color: "#6b8e6b" }} />
-                    {f}
-                  </motion.li>
-                ))}
-              </ul>
-              <motion.button
-                whileHover={{ scale: 1.02, boxShadow: plan.popular ? "0 8px 24px rgba(45,58,45,0.2)" : undefined }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => navigate("/login")}
-                className="w-full py-3 rounded-xl text-sm font-semibold transition-all duration-200"
-                style={{
-                  background: plan.popular ? "#2d3a2d" : "rgba(45,58,45,0.08)",
-                  color: plan.popular ? "white" : "#2d3a2d",
-                }}
-              >
-                Começar agora
-              </motion.button>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== DEPOIMENTOS ===== */}
-      <section className="px-6 py-24">
-        <FadeInView className="max-w-2xl mx-auto text-center">
-          <motion.div
-            animate={{ scale: [1, 1.05, 1] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-6"
-            style={{ background: "rgba(107,142,107,0.08)" }}
-          >
-            <Quote className="w-5 h-5" style={{ color: "#6b8e6b" }} />
-          </motion.div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={testimonialIdx}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.4 }}
-            >
-              {/* Star rating */}
-              <div className="flex items-center justify-center gap-1 mb-4">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <motion.div
-                    key={star}
-                    initial={{ opacity: 0, scale: 0 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: star * 0.05 }}
-                  >
-                    <Star className="w-4 h-4 fill-current" style={{ color: "#f59e0b" }} />
-                  </motion.div>
-                ))}
-              </div>
-
-              <blockquote className="text-xl sm:text-2xl font-medium leading-relaxed mb-6" style={{ color: "rgba(26,46,26,0.7)" }}>
-                "{testimonials[testimonialIdx].quote}"
-              </blockquote>
-
-              {/* Author with avatar */}
-              <div className="flex items-center justify-center gap-3">
-                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "rgba(107,142,107,0.1)" }}>
-                  <span className="text-xs font-bold" style={{ color: "#6b8e6b" }}>
-                    {testimonials[testimonialIdx].author.split(" ").slice(0, 2).map((n) => n[0]).join("")}
-                  </span>
-                </div>
-                <div className="text-left">
-                  <p className="text-sm font-semibold" style={{ color: "#2d3a2d" }}>{testimonials[testimonialIdx].author}</p>
-                  <p className="text-xs" style={{ color: "rgba(45,58,45,0.35)" }}>{testimonials[testimonialIdx].clinic}</p>
-                </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Navigation arrows + dots */}
-          <div className="flex items-center justify-center gap-4 mt-8">
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setTestimonialIdx((prev) => (prev - 1 + testimonials.length) % testimonials.length)}
-              className="w-8 h-8 rounded-full flex items-center justify-center"
-              style={{ background: "rgba(107,142,107,0.1)" }}
-            >
-              <ChevronDown className="w-4 h-4 rotate-90" style={{ color: "#6b8e6b" }} />
-            </motion.button>
-            <div className="flex items-center gap-2">
-              {testimonials.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setTestimonialIdx(i)}
-                  className="w-2 h-2 rounded-full transition-all duration-300"
-                  style={{
-                    background: i === testimonialIdx ? "#6b8e6b" : "rgba(107,142,107,0.2)",
-                    width: i === testimonialIdx ? 24 : 8,
-                  }}
-                />
-              ))}
+              </AnimatePresence>
             </div>
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setTestimonialIdx((prev) => (prev + 1) % testimonials.length)}
-              className="w-8 h-8 rounded-full flex items-center justify-center"
-              style={{ background: "rgba(107,142,107,0.1)" }}
-            >
-              <ChevronDown className="w-4 h-4 -rotate-90" style={{ color: "#6b8e6b" }} />
-            </motion.button>
+            {navigation.map((item) => (
+              <button key={item.id} onClick={() => item.id === "criadores" ? navigate("/criadores") : goTo(item.id)} className="rounded-full px-4 py-2 text-sm font-medium text-[#6e8273] transition hover:bg-[#eaf0e9] hover:text-[#244b34]">{item.label}</button>
+            ))}
+          </nav>
+          <div className="hidden items-center gap-3 lg:flex">
+            <button onClick={() => navigate("/login")} className="inline-flex items-center gap-2 rounded-full bg-[#204b34] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#204b34]/15 transition hover:-translate-y-0.5 hover:bg-[#173c29]">Entrar na plataforma <ArrowRight size={16} /></button>
           </div>
-        </FadeInView>
-      </section>
-
-      {/* ===== FAQ ===== */}
-      <section id="faq" className="px-6 py-32" style={{ background: "#ede9e4" }}>
-        <SectionTitle
-          title="Perguntas frequentes"
-          desc="Dúvidas comuns sobre o VetHub. Se não encontrar o que procura, fale com a gente."
-        />
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="max-w-2xl mx-auto space-y-3"
-        >
-          {faqs.map((faq, i) => (
-            <FadeInView key={i} delay={i * 0.05}>
-              <FAQItem
-                question={faq.q}
-                answer={faq.a}
-                open={openFaq === i}
-                onToggle={() => setOpenFaq(openFaq === i ? null : i)}
-              />
-            </FadeInView>
-          ))}
-        </motion.div>
-      </section>
-
-      {/* ===== CONTATO ===== */}
-      <section id="contato" className="px-6 py-32">
-        <SectionTitle
-          title="Entre em contato"
-          desc="Tem alguma dúvida, sugestão ou quer saber mais? Mande uma mensagem para a gente."
-        />
-
-        <div className="max-w-4xl mx-auto grid sm:grid-cols-2 gap-8">
-          <div className="space-y-4">
-            {[
-              { icon: Mail, label: "Email", value: "contato@vethub.com.br", href: "mailto:contato@vethub.com.br" },
-              { icon: Phone, label: "Telefone", value: "(19) 99999-9999", href: "tel:+5519999999999" },
-              { icon: MapPin, label: "Localização", value: "Piracicaba & Mooca — SP", href: "#" },
-              { icon: MessageCircle, label: "WhatsApp", value: "(19) 99999-9999", href: "#" },
-            ].map((item, i) => {
-              const Icon = item.icon
-              return (
-                <motion.a
-                  key={item.label}
-                  href={item.href}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: i * 0.08 }}
-                  whileHover={{ x: 4, boxShadow: "0 4px 16px rgba(107,142,107,0.06)" }}
-                  className="flex items-center gap-4 rounded-2xl p-5 transition-all duration-200"
-                  style={{ background: "#f4f1ec", border: "1px solid rgba(0,0,0,0.04)" }}
-                >
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(107,142,107,0.1)" }}>
-                    <Icon className="w-5 h-5" style={{ color: "#6b8e6b" }} />
-                  </div>
-                  <div>
-                    <p className="text-[#2d3a2d]/30 text-xs mb-0.5">{item.label}</p>
-                    <p className="text-[#2d3a2d] text-sm font-medium">{item.value}</p>
-                  </div>
-                </motion.a>
-              )
-            })}
+          <div className="flex items-center gap-2 lg:hidden">
+            <button onClick={() => setMenuOpen(true)} aria-label="Abrir menu" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#dce6dd] text-[#315b40]"><Menu size={19} /></button>
           </div>
-
-          <FadeInView delay={0.2}>
-            <div className="rounded-2xl p-8" style={{ background: "#f4f1ec", border: "1px solid rgba(0,0,0,0.04)" }}>
-              <h3 className="text-[#2d3a2d] font-semibold text-base mb-5">Mande uma mensagem</h3>
-              <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-                <div className="grid grid-cols-2 gap-4">
-                  <motion.input whileFocus={{ scale: 1.01, borderColor: "rgba(107,142,107,0.3)" }} type="text" placeholder="Nome" className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all" style={{ background: "#ede9e4", border: "1px solid rgba(0,0,0,0.06)", color: "#2d3a2d" }} />
-                  <motion.input whileFocus={{ scale: 1.01, borderColor: "rgba(107,142,107,0.3)" }} type="email" placeholder="Email" className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all" style={{ background: "#ede9e4", border: "1px solid rgba(0,0,0,0.06)", color: "#2d3a2d" }} />
-                </div>
-                <motion.input whileFocus={{ scale: 1.01, borderColor: "rgba(107,142,107,0.3)" }} type="text" placeholder="Assunto" className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all" style={{ background: "#ede9e4", border: "1px solid rgba(0,0,0,0.06)", color: "#2d3a2d" }} />
-                <motion.textarea whileFocus={{ scale: 1.01, borderColor: "rgba(107,142,107,0.3)" }} rows={4} placeholder="Mensagem" className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all resize-none" style={{ background: "#ede9e4", border: "1px solid rgba(0,0,0,0.06)", color: "#2d3a2d" }} />
-                <motion.button
-                  whileHover={{ scale: 1.02, boxShadow: "0 8px 24px rgba(45,58,45,0.15)" }}
-                  whileTap={{ scale: 0.98 }}
-                  type="submit"
-                  className="w-full font-semibold py-3 rounded-xl transition-all duration-200 text-sm flex items-center justify-center gap-2"
-                  style={{ background: "#2d3a2d", color: "white" }}
-                >
-                  <Send className="w-4 h-4" />
-                  Enviar mensagem
-                </motion.button>
-              </form>
-            </div>
-          </FadeInView>
         </div>
-      </section>
+      </header>
 
-      {/* ===== CTA FINAL ===== */}
-      <section className="px-6 py-32" style={{ background: "#ede9e4" }}>
-        <FadeInView className="max-w-3xl mx-auto text-center rounded-3xl p-12 sm:p-16 relative overflow-hidden" style={{ background: "#2d3a2d" }}>
-          {/* Decorative gradient orbs in CTA */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            <div className="absolute -top-20 -left-20 w-40 h-40 rounded-full opacity-20" style={{ background: "radial-gradient(circle, #6b8e6b, transparent 70%)" }} />
-            <div className="absolute -bottom-20 -right-20 w-48 h-48 rounded-full opacity-15" style={{ background: "radial-gradient(circle, #8bb88b, transparent 70%)" }} />
-          </div>
-          <div className="relative z-10">
-            <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-4">
-              Vamos transformar sua clínica?
-            </h2>
-            <p className="text-white/50 max-w-md mx-auto text-sm leading-relaxed mb-8">
-              Fale com nosso time de vendas e descubra como o VetHub pode transformar sua clínica.
-            </p>
-            <motion.a
-              href="https://wa.me/5500000000000"
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={{ scale: 1.03, boxShadow: "0 20px 40px rgba(0,0,0,0.3)" }}
-              whileTap={{ scale: 0.97 }}
-              className="group inline-flex items-center gap-2.5 bg-white font-semibold px-8 py-4 rounded-xl transition-all duration-300 shadow-xl"
-              style={{ color: "#2d3a2d" }}
-            >
-              Falar com vendas
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </motion.a>
-          </div>
-        </FadeInView>
-      </section>
-
-      {/* ===== BACK TO TOP ===== */}
       <AnimatePresence>
-        {showBackToTop && (
-          <motion.button
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: 20 }}
-            whileHover={{ scale: 1.1, boxShadow: "0 8px 24px rgba(45,58,45,0.15)" }}
-            whileTap={{ scale: 0.9 }}
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-xl flex items-center justify-center shadow-lg transition-all"
-            style={{ background: "#2d3a2d", color: "white" }}
-          >
-            <ArrowUp className="w-5 h-5" />
-          </motion.button>
+        {menuOpen && (
+          <>
+            <motion.button aria-label="Fechar menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMenuOpen(false)} className="fixed inset-0 z-[60] bg-[#10291d]/35 backdrop-blur-sm" />
+            <motion.aside initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", damping: 28, stiffness: 280 }} className="fixed right-0 top-0 z-[70] flex h-full w-[min(86vw,360px)] flex-col bg-[#f7f8f5] p-6 shadow-2xl">
+              <div className="flex items-center justify-between"><Brand /><button onClick={() => setMenuOpen(false)} aria-label="Fechar menu" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#eaf0e9]"><X size={18} /></button></div>
+              <nav className="mt-10 flex flex-col gap-2 overflow-y-auto">
+                <p className="px-4 pb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#91a095]">Serviços</p>
+                {serviceLinks.map((service) => <button key={service.slug} onClick={() => { setMenuOpen(false); navigate(`/servicos/${service.slug}`) }} className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#42634c] hover:bg-[#eaf0e9]"><service.icon size={17} />{service.label}<ArrowRight size={14} className="ml-auto opacity-50" /></button>)}
+                <div className="my-3 border-t border-[#e2e9e1]" />
+                {navigation.map((item) => <button key={item.id} onClick={() => { setMenuOpen(false); if (item.id === "criadores") { navigate("/criadores"); } else { goTo(item.id); } }} className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-[#42634c] hover:bg-[#eaf0e9]">{item.label}</button>)}
+              </nav>
+              <button onClick={() => navigate("/login")} className="mt-auto flex items-center justify-center gap-2 rounded-full bg-[#204b34] px-5 py-4 text-sm font-semibold text-white">Acessar plataforma <ArrowRight size={16} /></button>
+            </motion.aside>
+          </>
         )}
       </AnimatePresence>
-    </div>
+
+      <section className="relative px-5 pb-24 pt-36 sm:px-8 sm:pb-32 sm:pt-44">
+        <div className="pointer-events-none absolute -right-40 top-20 h-[520px] w-[520px] rounded-full bg-[#dceadd]/60 blur-3xl" />
+        <div className="pointer-events-none absolute -left-40 bottom-0 h-[420px] w-[420px] rounded-full bg-[#e9eee4] blur-3xl" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-16 lg:grid-cols-[0.9fr_1.1fr]">
+          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#dce7dc] bg-white/75 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#55755e] shadow-sm">
+              <Sparkles size={14} /> Organização para a rotina veterinária
+            </div>
+            <h1 className="max-w-2xl text-5xl font-semibold leading-[1.04] tracking-[-0.055em] text-[#183b2b] sm:text-6xl xl:text-[4.6rem]">
+              Mais clareza para cuidar. <span className="text-[#6c9272]">Mais controle para gerir.</span>
+            </h1>
+            <p className="mt-7 max-w-xl text-base leading-8 text-[#718276] sm:text-lg">
+              O VetHub reúne ferramentas para organizar atendimentos, prontuários, agendamentos e a gestão da clínica em uma experiência integrada.
+            </p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <button onClick={() => navigate("/login")} className="inline-flex items-center justify-center gap-3 rounded-full bg-[#204b34] px-7 py-4 text-sm font-semibold text-white shadow-xl shadow-[#204b34]/15 transition hover:-translate-y-1 hover:bg-[#173c29]">
+                Entrar na plataforma <ArrowRight size={17} />
+              </button>
+              <button onClick={() => navigate("/servicos/atendimento")} className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d8e3d9] bg-white/70 px-7 py-4 text-sm font-semibold text-[#42634c] transition hover:border-[#9bb5a0] hover:bg-white">
+                Conhecer serviços <ArrowRight size={16} />
+              </button>
+            </div>
+            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[#e2e9e1] pt-6 text-xs font-medium text-[#819184]">
+              <span className="inline-flex items-center gap-2"><Check size={14} className="text-[#63916b]" /> Acesso pelo navegador</span>
+              <span className="inline-flex items-center gap-2"><Check size={14} className="text-[#63916b]" /> Gestão por perfis</span>
+              <span className="inline-flex items-center gap-2"><Check size={14} className="text-[#63916b]" /> Visão por unidade</span>
+            </div>
+          </motion.div>
+          <motion.div initial={{ opacity: 0, y: 28, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.8, delay: 0.15 }}>
+            <DashboardPreview />
+          </motion.div>
+        </div>
+      </section>
+
+      <section id="funcionalidades" className="scroll-mt-28 bg-white px-5 py-24 sm:px-8 sm:py-32">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-14 max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#729078]">O que você encontra</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#1d402d] sm:text-5xl">Uma rotina mais organizada, do primeiro contato à gestão.</h2>
+            <p className="mt-5 max-w-xl text-sm leading-7 text-[#819085] sm:text-base">Recursos conectados para reduzir a dispersão de informações e dar mais visibilidade ao trabalho da equipe.</p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {features.map((feature, index) => (
+              <motion.article key={feature.number} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.45, delay: (index % 3) * 0.06 }} className="group rounded-[1.6rem] border border-[#e8eee8] bg-[#fbfcfa] p-7 transition duration-300 hover:-translate-y-1 hover:border-[#cbdccc] hover:bg-white hover:shadow-[0_24px_60px_-42px_rgba(24,59,43,0.35)]">
+                <div className="flex items-center justify-between">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eaf1ea] text-[#477452] transition group-hover:bg-[#204b34] group-hover:text-white"><feature.icon size={21} /></span>
+                  <span className="text-xs font-semibold tracking-[0.18em] text-[#b3c0b4]">{feature.number}</span>
+                </div>
+                <h3 className="mt-7 text-lg font-semibold text-[#254633]">{feature.title}</h3>
+                <p className="mt-3 min-h-[72px] text-sm leading-6 text-[#829087]">{feature.description}</p>
+                <div className="mt-6 flex flex-wrap gap-2">{feature.tags.map((tag) => <span key={tag} className="rounded-full bg-[#eff4ef] px-3 py-1.5 text-[10px] font-medium text-[#6f8874]">{tag}</span>)}</div>
+              </motion.article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="como-funciona" className="scroll-mt-28 bg-[#f7f8f5] px-5 py-24 sm:px-8 sm:py-32">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#729078]">Como funciona</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-[#1d402d] sm:text-5xl">
+              Da organização ao atendimento, <span className="text-[#6c9272]">tudo começa com clareza.</span>
+            </h2>
+            <p className="mt-5 text-sm leading-7 text-[#819085] sm:text-base">
+              O VetHub reúne etapas importantes da rotina veterinária em um só ambiente. Veja como os recursos se conectam no dia a dia.
+            </p>
+          </div>
+
+          <div className="relative mt-16 grid gap-5 lg:grid-cols-3">
+            <div className="pointer-events-none absolute left-[16.5%] right-[16.5%] top-10 hidden h-px bg-[#d5e2d5] lg:block" />
+            {[
+              {
+                number: "01",
+                icon: Users,
+                title: "Organize sua unidade",
+                description: "Estruture os acessos da equipe e mantenha os profissionais organizados conforme seus perfis e responsabilidades.",
+                detail: "Equipe e permissões",
+                slug: "equipe",
+              },
+              {
+                number: "02",
+                icon: ClipboardList,
+                title: "Gerencie os atendimentos",
+                description: "Acompanhe a rotina de atendimento e consulte os recursos de prontuários e agendamentos em seus fluxos de trabalho.",
+                detail: "Atendimento, prontuários e agenda",
+                slug: "atendimento",
+              },
+              {
+                number: "03",
+                icon: Activity,
+                title: "Acompanhe a operação",
+                description: "Use os painéis e recursos administrativos disponíveis para ter mais visibilidade sobre o funcionamento da unidade.",
+                detail: "Painéis e gestão",
+                slug: "paineis",
+              },
+            ].map((step, index) => (
+              <motion.article
+                key={step.number}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                className="relative rounded-[1.7rem] border border-[#e3ebe3] bg-white p-7 shadow-[0_18px_50px_-42px_rgba(24,59,43,0.35)] sm:p-8"
+              >
+                <div className="relative z-10 flex items-center justify-between">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl border-[5px] border-[#f7f8f5] bg-[#eaf1ea] text-[#477452]">
+                    <step.icon size={22} />
+                  </span>
+                  <span className="text-xs font-bold tracking-[0.2em] text-[#a7b8a9]">{step.number}</span>
+                </div>
+                <h3 className="mt-8 text-xl font-semibold text-[#254633]">{step.title}</h3>
+                <p className="mt-3 min-h-[96px] text-sm leading-7 text-[#829087]">{step.description}</p>
+                <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#edf1ed] pt-5">
+                  <span className="text-xs font-semibold text-[#6f8874]">{step.detail}</span>
+                  <button
+                    onClick={() => navigate(`/servicos/${step.slug}`)}
+                    aria-label={`Conhecer ${step.title}`}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#edf4ed] text-[#477452] transition hover:bg-[#204b34] hover:text-white"
+                  >
+                    <ArrowRight size={16} />
+                  </button>
+                </div>
+              </motion.article>
+            ))}
+          </div>
+
+          <div className="mt-10 flex justify-center">
+            <button
+              onClick={() => navigate("/servicos/atendimento")}
+              className="inline-flex items-center gap-2 rounded-full border border-[#d8e3d9] bg-white px-6 py-3.5 text-sm font-semibold text-[#42634c] transition hover:-translate-y-0.5 hover:border-[#9bb5a0] hover:shadow-md"
+            >
+              Explorar todos os recursos <ArrowRight size={16} />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="precos" className="scroll-mt-28 bg-[#f0f4ef] px-5 py-24 sm:px-8 sm:py-28">
+        <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#729078]">Uma plataforma conectada</p>
+            <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-[#1d402d] sm:text-4xl">Informação organizada para decisões mais simples.</h2>
+            <p className="mt-5 text-sm leading-7 text-[#77877b]">A proposta do VetHub é aproximar as etapas da operação em um ambiente único, com navegação clara e recursos que acompanham a rotina da equipe.</p>
+            <button onClick={() => navigate("/login")} className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#315d3e] transition hover:gap-3">Acessar plataforma <ArrowRight size={16} /></button>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              { icon: ClipboardList, title: "Fluxo de atendimento", text: "Acompanhe etapas e prioridades da rotina." },
+              { icon: FileHeart, title: "Histórico do paciente", text: "Consulte informações reunidas no prontuário." },
+              { icon: CalendarDays, title: "Organização da agenda", text: "Visualize os compromissos da equipe." },
+              { icon: ShieldCheck, title: "Acesso por responsabilidade", text: "Cada perfil acessa os recursos permitidos." },
+            ].map((item) => (
+              <div key={item.title} className="rounded-2xl border border-[#e1e9e0] bg-white/80 p-5">
+                <item.icon size={19} className="text-[#62856a]" />
+                <h3 className="mt-4 text-sm font-semibold text-[#34523d]">{item.title}</h3>
+                <p className="mt-2 text-xs leading-5 text-[#879489]">{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="criadores" className="scroll-mt-28 bg-[#183b2b] px-5 py-24 text-white sm:px-8 sm:py-28">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#a9c6ae]">Por trás do VetHub</p>
+              <h2 className="mt-5 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">Duas pessoas. Uma ideia construída em conjunto.</h2>
+              <p className="mt-5 text-sm leading-7 text-white/65">O VetHub é um projeto da VHI Labs, criado e desenvolvido em parceria por Vitor Santos e Ingrid Brito.</p>
+            </div>
+            <button onClick={() => navigate("/criadores")} className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10 md:self-auto">Conheça os criadores <ArrowRight size={16} /></button>
+          </div>
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            {creators.map((creator) => (
+              <article key={creator.name} className="overflow-hidden rounded-[1.8rem] border border-white/10 bg-white/[0.06]">
+                <div className="relative h-36 overflow-hidden sm:h-44">
+                  <video autoPlay loop muted playsInline aria-label={`Banner de ${creator.name}`} className="h-full w-full object-cover">
+                    <source src={creator.banner} type="video/mp4" />
+                  </video>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#102d20]/75 via-transparent to-transparent" />
+                </div>
+                <div className="relative px-6 pb-7 sm:px-8">
+                  <img src={creator.photo} alt={creator.name} loading="lazy" className="-mt-14 h-28 w-28 rounded-2xl border-4 border-[#183b2b] object-cover shadow-xl" />
+                  <h3 className="mt-5 text-xl font-semibold">{creator.name}</h3>
+                  <p className="mt-1 text-sm font-medium text-[#b9d5bf]">{creator.role}</p>
+                  <p className="mt-4 max-w-lg text-sm leading-7 text-white/60">{creator.bio}</p>
+                  <div className="mt-5 flex flex-wrap gap-4 text-xs font-semibold text-[#c7dfca]">
+                    <a href={creator.portfolio} target="_blank" rel="noreferrer" className="transition hover:text-white">Portfólio</a>
+                    <a href={creator.github} target="_blank" rel="noreferrer" className="transition hover:text-white">GitHub</a>
+                    <a href={creator.linkedin} target="_blank" rel="noreferrer" className="transition hover:text-white">LinkedIn</a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="mt-10 flex items-center gap-3 border-t border-white/15 pt-7 text-xs font-semibold text-[#c2d9c6]"><PawPrint size={18} /> VetHub — uma criação da VHI Labs</div>
+        </div>
+      </section>
+
+      <section id="faq" className="scroll-mt-28 bg-white px-5 py-24 sm:px-8 sm:py-28">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.75fr_1.25fr]">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#729078]">Perguntas frequentes</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#1d402d] sm:text-4xl">Ficou com alguma dúvida?</h2>
+            <p className="mt-4 text-sm leading-7 text-[#819085]">Veja algumas informações sobre o acesso e o funcionamento da plataforma.</p>
+          </div>
+          <div className="space-y-3">
+            {faqs.map((faq, index) => (
+              <div key={faq.question} className="overflow-hidden rounded-2xl border border-[#e6ece6] bg-[#fbfcfa]">
+                <button aria-expanded={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? null : index)} className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left text-sm font-semibold text-[#36543e]">
+                  {faq.question}<ChevronDown size={17} className={`shrink-0 transition-transform ${openFaq === index ? "rotate-180" : ""}`} />
+                </button>
+                <AnimatePresence initial={false}>
+                  {openFaq === index && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden"><p className="px-5 pb-5 text-sm leading-6 text-[#819085]">{faq.answer}</p></motion.div>}
+                </AnimatePresence>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="contato" className="scroll-mt-28 bg-[#f0f4ef] px-5 py-20 sm:px-8 sm:py-24">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 rounded-[2rem] bg-[#e4ede4] p-8 sm:p-12 lg:flex-row lg:items-center">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#66866d]">Pronto para começar?</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#1d402d] sm:text-4xl">Sua equipe pode cuidar da rotina com mais clareza.</h2>
+            <p className="mt-4 text-sm leading-7 text-[#77877b]">Acesse o VetHub com as credenciais disponibilizadas pela administração da sua organização.</p>
+          </div>
+          <button onClick={() => navigate("/login")} className="inline-flex shrink-0 items-center gap-3 rounded-full bg-[#204b34] px-7 py-4 text-sm font-semibold text-white shadow-lg shadow-[#204b34]/15 transition hover:-translate-y-1 hover:bg-[#173c29]">Entrar na plataforma <ArrowRight size={17} /></button>
+        </div>
+      </section>
+
+      <footer className="bg-[#102d20] px-5 py-10 text-white sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 sm:flex-row sm:items-center">
+          <div><Brand light /><p className="mt-4 max-w-sm text-xs leading-6 text-white/40">Gestão veterinária com mais organização, clareza e cuidado.</p></div>
+          <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-white/55">
+            {serviceLinks.slice(0, 3).map((item) => <button key={item.slug} onClick={() => navigate(`/servicos/${item.slug}`)} className="transition hover:text-white">{item.label}</button>)}{navigation.map((item) => <button key={item.id} onClick={() => item.id === "criadores" ? navigate("/criadores") : goTo(item.id)} className="transition hover:text-white">{item.label}</button>)}
+            <button onClick={() => goTo("contato")} className="transition hover:text-white">Acesso</button>
+          </div>
+        </div>
+        <div className="mx-auto mt-9 flex max-w-7xl flex-col gap-2 border-t border-white/10 pt-6 text-[10px] text-white/30 sm:flex-row sm:justify-between"><span>© {new Date().getFullYear()} VetHub. Todos os direitos reservados.</span><span>Uma plataforma VHI Labs</span></div>
+      </footer>
+    </main>
   )
 }

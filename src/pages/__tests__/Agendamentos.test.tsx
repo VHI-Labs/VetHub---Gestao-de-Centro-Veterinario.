@@ -69,10 +69,15 @@ describe('Agendamentos', () => {
 
   it('should show month and year in header', async () => {
     renderAgendamentos()
-    const currentMonth = new Date().toLocaleDateString('pt-BR', { month: 'long' })
+    const now = new Date()
+    const currentMonth = now.toLocaleDateString('pt-BR', { month: 'long' })
+    const currentYear = now.getFullYear()
     await waitFor(() => {
-      // Month names in Portuguese - June is Junho
-      expect(screen.getByText(/Junho|Julho/)).toBeInTheDocument()
+      expect(
+        screen.getByRole('heading', {
+          name: new RegExp(`${currentMonth}\\s+${currentYear}`, 'i'),
+        }),
+      ).toBeInTheDocument()
     })
   })
 

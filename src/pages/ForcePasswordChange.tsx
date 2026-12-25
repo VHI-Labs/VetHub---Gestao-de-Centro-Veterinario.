@@ -1,11 +1,14 @@
 import { useState, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { supabase } from "../lib/supabase"
 import { PawPrint, Lock, Eye, EyeOff, ShieldCheck } from "lucide-react"
 
 export default function ForcePasswordChange() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const requestedPath = (location.state as { from?: unknown } | null)?.from
+  const returnTo = typeof requestedPath === "string" && requestedPath.startsWith("/") && !requestedPath.startsWith("//") && !["/login", "/trocar-senha", "/selecionar-unidade"].includes(requestedPath) ? requestedPath : null
   const { user, forcePasswordChange, clearForcePasswordChange, signOut } = useAuth()
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
@@ -17,15 +20,15 @@ export default function ForcePasswordChange() {
 
   useEffect(() => {
     if (!user) {
-      navigate("/login", { replace: true })
+      navigate("/login", { replace: true, state: returnTo ? { from: returnTo } : undefined })
       return
     }
     if (!forcePasswordChange) {
-      navigate("/recepcao", { replace: true })
+      navigate(returnTo || "/recepcao", { replace: true })
       return
     }
     setLoading(false)
-  }, [user, forcePasswordChange, navigate])
+  }, [user, forcePasswordChange, navigate, returnTo])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -52,7 +55,7 @@ export default function ForcePasswordChange() {
 
     await clearForcePasswordChange()
     setSaving(false)
-    navigate("/recepcao", { replace: true })
+    navigate(returnTo || "/recepcao", { replace: true })
   }
 
   if (loading) return null

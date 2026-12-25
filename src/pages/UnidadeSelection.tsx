@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { supabase } from "../lib/supabase"
 import { PawPrint, MapPin, Check } from "lucide-react"
@@ -22,6 +22,9 @@ export function clearSavedUnidade() {
 
 export default function UnidadeSelection() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const requestedPath = (location.state as { from?: unknown } | null)?.from
+  const returnTo = typeof requestedPath === "string" && requestedPath.startsWith("/") && !requestedPath.startsWith("//") && !["/login", "/trocar-senha", "/selecionar-unidade"].includes(requestedPath) ? requestedPath : null
   const { user, unidade, funcoes, role, signOut, refreshProfile } = useAuth()
   const [selected, setSelected] = useState("")
   const [remember, setRemember] = useState(true)
@@ -34,9 +37,9 @@ export default function UnidadeSelection() {
       return
     }
     if (unidade && unidade !== "Todos" && role !== "admin" && role !== "coordinator") {
-      navigate("/recepcao", { replace: true })
+      navigate(returnTo || "/recepcao", { replace: true })
     }
-  }, [unidade, funcoes, role, navigate])
+  }, [unidade, funcoes, role, navigate, returnTo])
 
   const handleConfirm = async () => {
     if (!selected || saving || !user) return
@@ -57,7 +60,7 @@ export default function UnidadeSelection() {
     setSaving(false)
     setLoading(true)
 
-    setTimeout(() => navigate("/recepcao"), 1800)
+    setTimeout(() => navigate(returnTo || "/recepcao", { replace: true }), 1800)
   }
 
   if (loading) {

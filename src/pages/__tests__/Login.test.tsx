@@ -3,11 +3,13 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Login from '../Login'
 
+const mockNavigate = vi.hoisted(() => vi.fn())
+
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom')
   return {
     ...actual,
-    useNavigate: () => vi.fn(),
+    useNavigate: () => mockNavigate,
   }
 })
 
@@ -32,9 +34,9 @@ vi.mock('lucide-react', () => ({
 import { useAuth } from '../../context/AuthContext'
 const mockUseAuth = useAuth as ReturnType<typeof vi.fn>
 
-function renderLogin() {
+function renderLogin(initialEntries: Array<string | { pathname: string; state?: unknown }> = ['/login']) {
   return render(
-    <MemoryRouter initialEntries={['/login']}>
+    <MemoryRouter initialEntries={initialEntries}>
       <Login />
     </MemoryRouter>
   )
@@ -118,6 +120,23 @@ describe('Login', () => {
 
     const emailInput = screen.getByPlaceholderText('Email') as HTMLInputElement
     expect(emailInput.value).toBe('admin@vethub.com.br')
+  })
+
+  it('returns to the requested module after login', async () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: '1', email: 'admin@test.com' },
+      role: 'admin',
+      loading: false,
+      forcePasswordChange: false,
+      signIn: vi.fn(),
+      resetPassword: vi.fn(),
+    })
+
+    renderLogin([{ pathname: '/login', state: { from: '/agendamentos' } }])
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith('/agendamentos', { replace: true })
+    })
   })
 
   it('should not crash when user is already logged in', () => {
