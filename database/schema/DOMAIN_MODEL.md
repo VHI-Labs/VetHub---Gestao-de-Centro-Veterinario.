@@ -232,3 +232,34 @@ Validar as decisões acima com o produto e revisar os fluxos de tela/serviço qu
 4. escrever a migration `0001` em ambiente descartável;
 5. criar testes de isolamento cross-tenant, unidade, concorrência e operações offline;
 6. somente então conectar backend e Local Bridge.
+
+
+## 11. Regra confirmada: identidade profissional e múltiplas clínicas
+
+Decisão de produto confirmada:
+
+- O profissional terá uma identidade VetHub única, com endereço de login no domínio `@vethub` (o provisionamento e a entrega/recuperação dessa conta serão definidos no módulo de identidade).
+- A mesma identidade pode ter memberships ativos em várias clínicas e alternar o contexto da clínica dentro do aplicativo.
+- **A contratação/vínculo em uma clínica não concede acesso a nenhuma outra clínica.** Cada clínica precisa convidar, cadastrar ou aprovar explicitamente o profissional em seu próprio tenant.
+- Cada membership é independente: status (convite, ativo, suspenso, encerrado), papéis, permissões e unidades autorizadas são próprios daquele tenant.
+- Ao alternar de clínica, o backend emite/valida o contexto do tenant escolhido e revalida membership, papel, escopo de unidade e licença. Não basta trocar um identificador no frontend.
+- Encerrar o vínculo em uma clínica revoga somente o membership e as sessões/contextos relacionados àquela clínica; não remove automaticamente os vínculos legítimos do profissional em outras clínicas.
+- O domínio do e-mail `@vethub` identifica uma conta gerenciada pela plataforma, **não é prova de contratação nem regra de autorização**. Nem mesmo uma conta criada pela VHI Labs recebe acesso a uma clínica sem membership explícito.
+- A consulta de clínicas disponíveis no seletor deve retornar somente tenants nos quais o usuário possua membership ativo. Convites pendentes podem aparecer separadamente como convites a aceitar, sem conceder acesso até a aceitação/aprovação exigida pela política da clínica.
+
+### Fluxo de entrada em uma clínica
+
+1. Um administrador autorizado da clínica convida/cadastra o profissional usando a identidade VetHub.
+2. O backend cria um membership pendente associado exclusivamente àquele tenant.
+3. O convite é aceito e/ou aprovado conforme a política configurada.
+4. O administrador atribui papel e escopo de unidade.
+5. O membership passa a ativo; somente então a clínica aparece como contexto acessível.
+6. Remoção, suspensão ou encerramento revoga o acesso daquele tenant e é registrado em auditoria.
+
+### Requisitos de segurança
+
+- Não inferir membership por domínio de e-mail, nome, CRMV, vínculo em outra clínica ou convite enviado.
+- Não aceitar `tenant_id`, `membership_id`, `role_id` ou `unit_id` como autorização sem validação server-side.
+- Testar explicitamente que usuário ativo na Clínica A recebe `403` ao tentar acessar dados da Clínica B sem membership, inclusive manipulando IDs e chamadas diretas à API.
+- Testar que revogar o membership na Clínica A não afeta o acesso válido à Clínica B.
+- Registrar ator, clínica, membership e motivo em convites, aprovações, mudanças de papel e desligamentos.
