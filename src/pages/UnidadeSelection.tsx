@@ -33,7 +33,7 @@ export default function UnidadeSelection() {
 
   useEffect(() => {
     if (funcoes.includes("TV")) {
-      navigate(returnTo || "/selecionar-tv", { replace: true })
+      navigate("/selecionar-tv", { replace: true })
       return
     }
     if (unidade && unidade !== "Todos" && role !== "admin" && role !== "coordinator") {
