@@ -213,7 +213,7 @@ O diagrama é conceitual; as FKs compostas e cardinalidades opcionais serão det
 ## 9. Decisões que precisam de confirmação antes do SQL
 
 1. **Tenant:** cada cliente comercial corresponde sempre a uma única clínica/empresa ou pode agrupar várias marcas/organizações jurídicas?
-2. **Usuários:** um profissional pode trabalhar em mais de uma clínica com a mesma conta e alternar contexto?
+2. **Usuários — RESOLVIDO:** uma identidade VetHub pode ter memberships independentes em várias clínicas; cada clínica precisa convidar/aprovar o profissional explicitamente. Papéis, permissões e unidades são próprios de cada membership. O vínculo em uma clínica não concede acesso a outra. Ver seção 11.
 3. **Unidade:** pacientes, tutores e prontuários são compartilhados entre unidades da mesma clínica por padrão? Quais papéis podem acessar todas as unidades?
 4. **Fila:** a entrada na fila deve sempre estar ligada a um paciente cadastrado, ou a recepção pode criar atendimento sem cadastro completo e vincular depois?
 5. **Estoque:** o saldo é independente por unidade? Medicamentos são compartilhados como catálogo, mas com lotes/saldos separados?
