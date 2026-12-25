@@ -20,11 +20,11 @@ export default function ForcePasswordChange() {
 
   useEffect(() => {
     if (!user) {
-      navigate("/login", { replace: true })
+      navigate("/login", { replace: true, state: returnTo ? { from: returnTo } : undefined })
       return
     }
     if (!forcePasswordChange) {
-      navigate("/recepcao", { replace: true })
+      navigate(returnTo || "/recepcao", { replace: true })
       return
     }
     setLoading(false)
