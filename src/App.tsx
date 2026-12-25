@@ -46,7 +46,8 @@ export default function App() {
   useRealtimeQueue()
   const { unidade, role } = useAuth()
   const location = useLocation()
-  const hideFooter = ["/", "/login", "/triagem", "/painel-caes", "/painel-gatos", "/trocar-senha"].includes(location.pathname) || location.pathname.startsWith("/servicos/") || location.pathname === "/criadores"
+  const isPublicPage = location.pathname === "/" || location.pathname === "/criadores" || location.pathname.startsWith("/servicos/")
+  const hideFooter = isPublicPage || ["/login", "/triagem", "/painel-caes", "/painel-gatos", "/trocar-senha"].includes(location.pathname)
 
   useEffect(() => {
     useQueueStore.getState().setUnidade(unidade, role === 'admin' || role === 'coordinator')
@@ -62,7 +63,7 @@ export default function App() {
   return (
     <>
       <TrialExpiredModal />
-      <BottomNavbar />
+      {!isPublicPage && <BottomNavbar />
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<PageTransition><Landing /></PageTransition>} />
