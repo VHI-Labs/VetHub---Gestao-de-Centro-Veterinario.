@@ -1,6 +1,6 @@
 # Modelo de dados
 
-Manter aqui o modelo lógico e físico aprovado do VetHub, incluindo:
+Manter aqui o modelo lógico proposto e, futuramente, o modelo físico aprovado do VetHub, incluindo:
 
 - entidades e relacionamentos;
 - estratégia multi-tenant e isolamento por clínica/unidade;
