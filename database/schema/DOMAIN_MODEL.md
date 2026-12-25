@@ -219,7 +219,7 @@ O diagrama é conceitual; as FKs compostas e cardinalidades opcionais serão det
 1. **Tenant:** cada cliente comercial corresponde sempre a uma única clínica/empresa ou pode agrupar várias marcas/organizações jurídicas?
 2. **Usuários — RESOLVIDO:** uma identidade VetHub pode ter memberships independentes em várias clínicas; cada clínica precisa convidar/aprovar o profissional explicitamente. Papéis, permissões e unidades são próprios de cada membership. O vínculo em uma clínica não concede acesso a outra. Ver seção 11.
 3. **Unidade — RESOLVIDO:** tutores, pacientes e histórico clínico são compartilhados entre unidades do mesmo tenant/empresa. Eventos assistenciais preservam a unidade de origem; o acesso é validado por membership, escopo de unidade e permissões. Não há compartilhamento entre tenants.
-4. **Fila:** a entrada na fila deve sempre estar ligada a um paciente cadastrado, ou a recepção pode criar atendimento sem cadastro completo e vincular depois?
+4. **Fila — RESOLVIDO:** a recepção pode registrar atendimento avulso sem cadastro permanente de tutor/paciente; o vínculo e a complementação cadastral são opcionais e podem ocorrer depois. Ver seção 13.
 5. **Estoque:** o saldo é independente por unidade? Medicamentos são compartilhados como catálogo, mas com lotes/saldos separados?
 6. **Financeiro:** o caixa é por unidade? Existem pagamentos parciais, múltiplas formas por fatura, estornos e fechamento de caixa?
 7. **Anexos:** quais arquivos são enviados hoje, onde ficam armazenados e quais limites/tipos são necessários?
@@ -288,3 +288,29 @@ Decisão de produto confirmada:
 - Relacionamentos entre tutor, paciente e eventos clínicos usarão FKs tenant-aware, impedindo referências a registros de outra empresa.
 - Índices de busca por CPF, microchip, nome e outros identificadores sempre terão escopo de tenant; nunca realizar deduplicação global entre empresas.
 - Testes obrigatórios: paciente da Unidade A é encontrado e seu histórico permitido é consultável na Unidade B do mesmo tenant; o mesmo paciente/identificador não pode ser consultado por usuário de outro tenant; membership sem escopo/permissão suficiente não ganha acesso apenas por compartilhar o tenant.
+
+
+## 13. Regra confirmada: atendimento avulso e cadastro opcional
+
+Decisão de produto confirmada:
+
+- A recepção pode inserir um animal na Fila H e iniciar um atendimento sem exigir cadastro completo de tutor ou paciente.
+- O fluxo deve distinguir **registro operacional do atendimento** de **cadastro permanente**. Criar uma entrada na fila ou uma consulta avulsa não cria automaticamente um tutor/cliente fixo.
+- A entrada avulsa deve guardar somente os dados mínimos necessários à operação, definidos por fluxo (por exemplo, identificação temporária do animal, espécie, motivo/observação operacional e unidade). Não exigir CPF, e-mail ou cadastro completo do responsável para chamar o atendimento.
+- O vínculo com um tutor e/ou paciente já cadastrado é opcional. Se não houver cadastro, a equipe pode continuar o atendimento sem criá-lo.
+- A equipe pode completar os dados ou associar o atendimento a cadastros existentes posteriormente, desde que a associação seja validada e auditada.
+- Se o tutor desejar e a clínica precisar, um registro avulso poderá ser convertido em cadastro permanente, preservando a origem e o histórico do atendimento e evitando duplicidades.
+- Registros avulsos continuam sujeitos às regras de privacidade, retenção, auditoria e acesso clínico. “Não criar cliente fixo” não significa descartar o registro do atendimento.
+- O modelo físico deverá separar a identidade persistente do paciente/tutor da ocorrência operacional: `queue_entries.patient_id` e a referência ao tutor podem ser nulos; a entrada deve manter um identificador/descrição temporária suficiente para o fluxo. Consultas clínicas formais devem ter política própria para dados mínimos e posterior vinculação, sem inventar paciente permanente automaticamente.
+- A TV e os dispositivos de chamada continuam recebendo apenas os dados mínimos de exibição, nunca dados pessoais ou clínicos desnecessários.
+
+### Evolução futura: aplicativo do tutor
+
+A arquitetura deve permitir, sem incluir isso no escopo inicial do Desktop:
+
+- um aplicativo/portal do tutor autenticado;
+- consulta às informações autorizadas do próprio animal, incluindo histórico e vacinas;
+- solicitação e/ou agendamento de consultas, conforme regras da clínica;
+- vínculo seguro entre a identidade do tutor e seus pacientes, com validação pela clínica quando necessário.
+
+O app do tutor será uma evolução futura e não deve ser pré-requisito para a Fila H, para o cadastro avulso ou para o funcionamento offline da clínica.
