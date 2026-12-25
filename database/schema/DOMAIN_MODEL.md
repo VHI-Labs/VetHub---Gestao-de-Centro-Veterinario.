@@ -7,7 +7,7 @@
 ## 1. Princípios do modelo
 
 1. **Multi-tenant real:** toda entidade de negócio pertence a uma clínica/empresa (`tenant`). O backend deriva o tenant do contexto autenticado; nunca confia em `tenant_id` enviado livremente pelo cliente.
-2. **Unidade como escopo operacional:** registros que pertencem a uma unidade carregam `unit_id`; registros compartilhados pela clínica podem ter `unit_id` nulo somente quando isso for uma decisão explícita do domínio.
+2. **Unidade como escopo operacional:** registros de atendimento e operação carregam `unit_id`. Cadastros-base compartilhados pela empresa, como tutores e pacientes, pertencem ao `tenant_id` e não ficam presos à unidade onde foram criados.
 3. **Integridade entre tenants:** referências entre tabelas tenant-scoped usam chaves estrangeiras compostas (`tenant_id, id`) ou mecanismo equivalente para impedir que um registro de uma clínica aponte para outro tenant.
 4. **Identidade não é associação:** uma pessoa/conta pode ter vínculos em mais de uma clínica. Papel e permissões pertencem ao vínculo, não ao usuário global.
 5. **Autorização no servidor:** papel, permissões, tenant, unidade e estado da licença são verificados na API em cada operação. A UI apenas apresenta affordances.
@@ -70,12 +70,12 @@ A licença controla disponibilidade comercial, mas não substitui autorização 
 
 | Entidade | Finalidade | Relações |
 |---|---|---|
-| `owners` | Tutor/responsável | pertence a tenant; pode ter contatos e endereços separados |
-| `patients` | Animal/paciente | pertence a tenant; owner opcional conforme regra; unidade de referência opcional |
+| `owners` | Tutor/responsável | pertence ao tenant; cadastro compartilhado entre unidades da mesma empresa |
+| `patients` | Animal/paciente | pertence ao tenant; cadastro compartilhado entre unidades da mesma empresa |
 | `patient_identifiers` | Microchip e outros identificadores | patient_id, tipo, valor normalizado; unicidade por tenant quando aplicável |
 | `patient_attachments` | Fotos e documentos | patient_id, storage_key, tipo, tamanho, checksum, autor |
 
-CPF, microchip e outros identificadores devem ter regras de normalização, acesso restrito e índices com escopo tenant. Não assumir que CPF é obrigatório ou globalmente único para todos os tutores.
+**Regra confirmada de compartilhamento:** tutores, pacientes e seus dados cadastrais são compartilhados entre todas as unidades vinculadas ao mesmo `tenant_id` (a mesma empresa). Não existe compartilhamento automático entre tenants diferentes, mesmo que pertençam à mesma plataforma VetHub. A unidade onde o cadastro foi criado pode ser mantida como metadado de origem, mas não limita a existência nem a identificação do tutor/paciente nas demais unidades da empresa.\n\nO histórico clínico é longitudinal no nível do tenant: profissionais autorizados a atender na unidade atual podem consultar o histórico necessário do paciente registrado em outra unidade da mesma empresa, respeitando suas permissões clínicas. Consultas, agendamentos, vacinas, cirurgias, exames e demais eventos assistenciais mantêm o `unit_id` da unidade onde ocorreram. O acesso entre unidades deve ser validado no backend pelo membership, pelas unidades autorizadas e pelas permissões; compartilhar o cadastro não significa conceder acesso a outra empresa nem ignorar RBAC.\n\nCPF, microchip e outros identificadores devem ter regras de normalização, acesso restrito e índices com escopo tenant. Não assumir que CPF é obrigatório ou globalmente único para todos os tutores.
 
 ### Atendimento e prontuário
 
@@ -214,7 +214,7 @@ O diagrama é conceitual; as FKs compostas e cardinalidades opcionais serão det
 
 1. **Tenant:** cada cliente comercial corresponde sempre a uma única clínica/empresa ou pode agrupar várias marcas/organizações jurídicas?
 2. **Usuários — RESOLVIDO:** uma identidade VetHub pode ter memberships independentes em várias clínicas; cada clínica precisa convidar/aprovar o profissional explicitamente. Papéis, permissões e unidades são próprios de cada membership. O vínculo em uma clínica não concede acesso a outra. Ver seção 11.
-3. **Unidade:** pacientes, tutores e prontuários são compartilhados entre unidades da mesma clínica por padrão? Quais papéis podem acessar todas as unidades?
+3. **Unidade — RESOLVIDO:** tutores, pacientes e histórico clínico são compartilhados entre unidades do mesmo tenant/empresa. Eventos assistenciais preservam a unidade de origem; o acesso é validado por membership, escopo de unidade e permissões. Não há compartilhamento entre tenants.
 4. **Fila:** a entrada na fila deve sempre estar ligada a um paciente cadastrado, ou a recepção pode criar atendimento sem cadastro completo e vincular depois?
 5. **Estoque:** o saldo é independente por unidade? Medicamentos são compartilhados como catálogo, mas com lotes/saldos separados?
 6. **Financeiro:** o caixa é por unidade? Existem pagamentos parciais, múltiplas formas por fatura, estornos e fechamento de caixa?
@@ -263,3 +263,24 @@ Decisão de produto confirmada:
 - Testar explicitamente que usuário ativo na Clínica A recebe `403` ao tentar acessar dados da Clínica B sem membership, inclusive manipulando IDs e chamadas diretas à API.
 - Testar que revogar o membership na Clínica A não afeta o acesso válido à Clínica B.
 - Registrar ator, clínica, membership e motivo em convites, aprovações, mudanças de papel e desligamentos.
+
+
+## 12. Regra confirmada: compartilhamento de tutores, pacientes e histórico entre unidades
+
+Decisão de produto confirmada:
+
+- Tutores e pacientes pertencem ao tenant (empresa/clínica), não à unidade individual.
+- Todas as unidades vinculadas ao mesmo tenant compartilham o cadastro-base de tutores e pacientes. Um paciente cadastrado ou atendido na Unidade A pode ser localizado e atendido na Unidade B da mesma empresa sem duplicar sua identidade.
+- O histórico clínico é longitudinal dentro do tenant. Profissionais autorizados na unidade em que estão atuando podem consultar o histórico necessário do paciente produzido em outras unidades, sujeito às permissões clínicas e regras de acesso.
+- Consultas, agendamentos, vacinas, cirurgias, exames, prescrições e demais eventos assistenciais preservam o `unit_id` da unidade em que foram realizados. Compartilhar o prontuário não apaga a origem de cada atendimento.
+- **Não existe compartilhamento entre empresas/tenants diferentes.** Coincidência de CPF, microchip, nome, e-mail, profissional contratado ou uso da plataforma VetHub não cria vínculo nem autoriza consulta cruzada.
+- O backend deve validar tenant, membership ativo, escopo de unidade e permissões em toda leitura e escrita. A interface não pode ser a única barreira de isolamento.
+
+### Implicações para o schema físico
+
+- `owners` e `patients` terão `tenant_id NOT NULL`; não terão `unit_id` obrigatório como chave de propriedade.
+- Se for útil para auditoria, `created_at_unit_id` ou campo equivalente poderá registrar a unidade de origem do cadastro, sem transformar essa unidade em proprietária exclusiva.
+- Tabelas de eventos clínicos e operacionais terão `tenant_id` e `unit_id` obrigatórios quando a unidade de realização for conhecida.
+- Relacionamentos entre tutor, paciente e eventos clínicos usarão FKs tenant-aware, impedindo referências a registros de outra empresa.
+- Índices de busca por CPF, microchip, nome e outros identificadores sempre terão escopo de tenant; nunca realizar deduplicação global entre empresas.
+- Testes obrigatórios: paciente da Unidade A é encontrado e seu histórico permitido é consultável na Unidade B do mesmo tenant; o mesmo paciente/identificador não pode ser consultado por usuário de outro tenant; membership sem escopo/permissão suficiente não ganha acesso apenas por compartilhar o tenant.
