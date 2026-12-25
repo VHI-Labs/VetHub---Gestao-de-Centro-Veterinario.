@@ -63,7 +63,7 @@ export default function App() {
   return (
     <>
       <TrialExpiredModal />
-      {!isPublicPage && <BottomNavbar />
+      {!isPublicPage && <BottomNavbar />}
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           <Route path="/" element={<PageTransition><Landing /></PageTransition>} />
