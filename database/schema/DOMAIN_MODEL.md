@@ -235,7 +235,7 @@ O diagrama é conceitual; as FKs compostas e cardinalidades opcionais serão det
 5. **Estoque — RESOLVIDO:** catálogo compartilhado dentro do tenant e gestão consolidada, mantendo cada quantidade explicitamente vinculada à unidade/localização física. A visão geral pode somar saldos, mas deve discriminar onde cada item está. Transferências entre unidades são explícitas e auditáveis. Ver seção 15.
 6. **Financeiro — RESOLVIDO:** cada unidade possui seu próprio caixa e movimentações; a administração pode consultar relatórios consolidados da empresa conforme permissões. Faturas aceitam pagamentos parciais e múltiplas formas de pagamento; estornos preservam o lançamento original. Ver seção 16.
 7. **Anexos — PARCIALMENTE RESOLVIDO:** fotos são permitidas em prontuários e atendimentos; vídeos não são permitidos. Formatos documentais adicionais (por exemplo, PDF de exames/laudos), limites de tamanho, armazenamento e retenção ainda precisam ser definidos.
-8. **Auditoria clínica:** quais campos podem ser corrigidos e como preservar versão anterior e autor?
+8. **Auditoria clínica — RESOLVIDO:** alterações em informações clínicas não apagam nem sobrescrevem o histórico; preservar versão anterior, autor, data/hora e motivo da correção. Ver seção 18.
 9. **Offline:** além da Fila H, quais operações exatas de triagem e consulta precisam ser graváveis sem internet no primeiro release?
 10. **Dispositivos:** uma unidade pode ter mais de um Local Bridge com failover ou haverá um principal por unidade?
 
@@ -427,3 +427,27 @@ Decisão de produto confirmada:
 - O conteúdo binário deve ficar em armazenamento privado, com autorização server-side para leitura; não usar URLs públicas permanentes.
 - Rejeitar vídeos no cliente e, obrigatoriamente, na API/serviço local. Validar assinatura/conteúdo do arquivo (magic bytes) e limites definidos, além de MIME/extensão.
 - Testes obrigatórios: foto autorizada pode ser enviada e consultada por profissional com permissão; vídeo é rejeitado mesmo com extensão/MIME adulterados; usuário de outro tenant não acessa nem obtém URL do anexo; TV e dispositivos da Fila H não recebem conteúdo ou referência acessível ao arquivo.
+
+
+## 18. Regra confirmada: histórico clínico imutável e correções auditáveis
+
+Decisão de produto confirmada:
+
+- Informações clínicas registradas não podem ser apagadas definitivamente nem sobrescritas sem histórico.
+- Uma correção deve preservar o conteúdo anterior e registrar uma nova versão ou evento corretivo.
+- Cada alteração deve identificar o autor, data/hora, tenant, unidade, registro afetado e motivo informado para a correção.
+- O histórico deve permitir reconstruir o que estava registrado antes e depois da alteração, bem como a sequência de autores e horários.
+- A interface deve distinguir claramente o conteúdo vigente das versões anteriores e indicar que houve correção.
+- Exclusão lógica ou arquivamento não pode eliminar versões históricas. Retenção, anonimização e eventual bloqueio de acesso devem seguir política própria, sem adulterar a trilha de auditoria.
+- Correções devem respeitar permissões clínicas específicas. Acesso administrativo ou suporte técnico não concede automaticamente permissão para alterar prontuários.
+- Eventos de auditoria devem ser protegidos contra alteração e exclusão por usuários comuns e por fluxos normais da aplicação.
+- Não registrar tokens, credenciais ou cópias desnecessárias de dados sensíveis nos metadados de auditoria.
+
+### Implicações para o schema e testes
+
+- Modelar versões de notas e registros clínicos (por exemplo, consultation_note_versions) ou eventos de alteração append-only, mantendo vínculo com o registro lógico original.
+- Registrar actor_user_id, membership_id, tenant_id, unit_id, occurred_at, reason e correlação da operação, conforme aplicável.
+- Atualizações concorrentes devem usar controle de versão/optimistic locking para impedir que uma edição sobrescreva silenciosamente outra.
+- Correção deve ocorrer em transação: criar versão/evento histórico e atualizar a projeção vigente de forma atômica.
+- Exclusão definitiva de versões históricas não deve estar disponível em rotas normais de CRUD.
+- Testes obrigatórios: correção preserva a versão anterior; autor, horário e motivo ficam registrados; usuários sem permissão não corrigem; edições concorrentes não perdem conteúdo; consultas de auditoria respeitam tenant e permissões; exclusão/arquivamento não remove a trilha histórica.
