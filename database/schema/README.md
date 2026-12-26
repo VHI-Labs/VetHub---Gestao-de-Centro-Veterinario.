@@ -18,3 +18,8 @@ Cada pessoa jurídica é um tenant independente, identificada pelo CNPJ raiz e s
 ## Regra de anexos clínicos
 
 Prontuários e atendimentos permitem fotos, mas não vídeos. Formatos documentais adicionais, como PDFs, ainda dependem de decisão. Consulte a seção 17 de [DOMAIN_MODEL.md](./DOMAIN_MODEL.md).
+
+
+## Regra de auditoria clínica
+
+Informações clínicas não podem ser apagadas nem sobrescritas sem histórico. Correções preservam versões anteriores e registram autor, data/hora e motivo. Consulte a seção 18 de [DOMAIN_MODEL.md](./DOMAIN_MODEL.md).
