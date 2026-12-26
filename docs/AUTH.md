@@ -1,10 +1,12 @@
-# Autenticação e Rotas
+# Autenticação e rotas — implementação legada
 
-## Tecnologia
+> **Atenção:** este documento descreve a implementação atual/legada da aplicação web baseada em Supabase Auth. Não representa a arquitetura-alvo do VetHub. Para as decisões futuras de identidade e sessões, consulte [ADR 0001 — Autenticação e gerenciamento de sessões](adr/0001-authentication-sessions.md) e o [contrato de identidade, tenants e autorização](BACKEND_IDENTITY_TENANCY_AUTHORIZATION.md).
+
+## Tecnologia atual
 
 Autenticação via **Supabase Auth** (email/senha). Sessão gerenciada pelo `AuthContext` (`src/context/AuthContext.tsx`).
 
-## Fluxo de Login
+## Fluxo de login atual
 
 ```
 Usuário → Login.tsx
@@ -13,117 +15,33 @@ Usuário → Login.tsx
   → onAuthStateChange detecta sessão
   → ensureProfile(): cria user_profiles se não existir
   → fetchProfile(): carrega role, unidade, funcoes, companyId, unitId
-  → Redireciona:
-      forcePasswordChange → /trocar-senha
-      role === "admin" → /admin (seleção de empresa)
-      senão, unidade salva → /recepcao
-      senão → /selecionar-unidade
+  → Redireciona conforme o perfil legado
 ```
 
-### Primeiro Usuário
+## Comportamentos legados documentados
 
-O primeiro usuário a fazer login recebe `role = 'admin'` automaticamente. Usuários subsequentes recebem `role = 'user'`.
+- O fluxo antigo descreve promoção automática do primeiro usuário a administrador. Esse comportamento é um risco e **não deve ser reproduzido** no backend novo.
+- O fluxo antigo utiliza `force_password_change` em `user_profiles`.
+- A proteção de rotas e os papéis descritos abaixo pertencem à aplicação atual e não substituem autorização server-side.
+- As rotas públicas de triagem e TV são comportamentos existentes; os futuros dispositivos deverão ter identidade e credenciais próprias, com escopo mínimo.
 
-### Forçar Troca de Senha
+## Rotas e papéis atuais
 
-Quando `force_password_change = true` no `user_profiles`, o usuário é redirecionado para `/trocar-senha` antes de acessar qualquer outra rota. Após a troca, o flag é desativado.
+As rotas, roles e permissões abaixo são referências de caracterização do sistema legado. Devem ser reavaliadas no inventário de paridade; não devem ser copiadas automaticamente para o novo modelo.
 
-## Rotas
-
-| Rota | Página | Proteção | Descrição |
-|---|---|---|---|
-| `/` | Landing | Pública | Landing page pública |
-| `/login` | Login | Pública | Tela de login |
-| `/register` | Register | Pública | Cadastro de novo usuário |
-| `/reset-password` | ResetPassword | Pública | Recuperação de senha |
-| `/selecionar-unidade` | UnidadeSelection | Autenticado | Escolha de unidade |
-| `/recepcao` | Recepcao | Autenticado | Fila de agendados |
-| `/pronto-atendimento` | ProntoAtendimento | Autenticado | Fila de emergência |
-| `/triagem` | Triagem | **Pública** | Kiosk de autoatendimento |
-| `/painel-caes` | PainelCaes | **Pública** | Painel TV cães |
-| `/painel-gatos` | PainelGatos | **Pública** | Painel TV gatos |
-| `/selecionar-tv` | TvSelection | Autenticado | Seletor de canal TV |
-| `/prontuario` | Prontuario | Autenticado | Prontuários |
-| `/prontuario/tutor/:id` | TutorDetail | Autenticado | Detalhe do tutor |
-| `/prontuario/paciente/:id` | PacienteDetail | Autenticado | Detalhe do paciente |
-| `/agendamentos` | Agendamentos | Autenticado | Agendamentos |
-| `/veterinarios` | Veterinarios | Paywall | Veterinários |
-| `/estoque` | Estoque | Paywall | Estoque de medicamentos |
-| `/financeiro` | Financeiro | Paywall | Financeiro |
-| `/financeiro/servicos` | Servicos | Paywall | Cadastro de serviços |
-| `/trocar-senha` | ForcePasswordChange | Autenticado | Troca obrigatória de senha |
-| `/admin` | CompanySelection | Admin | Seleção de empresa |
-| `/admin/legacy` | AdminPage | Admin | Painel admin legado |
-| `/admin/empresa/:companyId` | CompanyDashboard | Admin | Dashboard da empresa |
-| `/admin/empresa/:companyId/unidades` | UnitManagement | Admin | Gestão de unidades |
-| `/admin/empresa/:companyId/unidade/:unitId` | CompanyUsers | Admin | Usuários da unidade |
-| `/admin/empresa/:companyId/usuarios` | CompanyUsers | Admin | Usuários da empresa |
-| `/admin/empresa/:companyId/auditoria` | AuditLog | Admin | Auditoria da empresa |
-| `/admin/auditoria` | AuditLog | Admin | Auditoria global |
-| `*` | Redirect `/` | — | Rota não encontrada |
-
-### Proteção de Rotas
-
-O componente `ProtectedRoute` verifica:
-
-1. **Loading**: exibe spinner enquanto carrega sessão
-2. **Não autenticado**: redireciona para `/`
-3. **Admin (`requireAdmin`)**: se `role !== 'admin'`, redireciona para `/recepcao`
-
-### Paywall
-
-Rotas com `<PaywallCard>` verificam se a empresa possui a feature ativa. Se não, exibe banner de upsell.
-
-## Roles e Permissões
-
-### Hierarquia
-
-| Role | Acesso |
+| Conceito legado | Observação |
 |---|---|
-| `admin` | Tudo (ignora RLS e funcoes) |
-| `coordinator` | Tudo exceto admin panel |
-| `user` | Restrito à própria unidade + funcoes |
+| `admin`, `coordinator`, `user` | Papéis globais legados; no alvo, papéis e permissões são atribuídos por tenant/unidade. |
+| `funcoes` | Array de permissões legado; no alvo, usar concessões explícitas e auditáveis. |
+| `companyId`, `unitId` | Referências legadas; não provam autorização. |
+| `ProtectedRoute` | Proteção de navegação, não fronteira de segurança. |
+| Primeiro usuário vira admin | Risco legado; proibido como regra de bootstrap do novo backend. |
+| Troca de unidade | Deve validar membership e escopo no servidor no modelo novo. |
 
-### Permissões Granulares (funcoes)
+## Migração
 
-Array de strings armazenado em `user_profiles.funcoes`:
-
-| Permissão | Funcionalidade |
-|---|---|
-| `Recepcao` | Acesso à fila de recepção |
-| `Fila` | Gerenciamento de fila |
-| `Videos` | Gerenciar playlist de vídeos |
-| `Relatorios` | Visualizar relatórios |
-| `TV` | Acesso aos painéis TV |
-| `Prontuario` | Acesso a prontuários |
-| `Agendamentos` | Acesso a agendamentos |
-
-Admin e coordenador têm acesso implícito a todas as funções.
-
-## Troca de Unidade
-
-1. Click no nome do campus na Topbar → `ChangeCampusModal`
-2. **User**: visualiza apenas o campus atual (travado)
-3. **Admin/Coordinator**: pode selecionar qualquer campus, com re-verificação de senha
-4. Ao trocar, `user_profiles.unidade` é atualizado e a store recarrega os dados
-
-## AuthContext
-
-Valores expostos pelo hook `useAuth()`:
-
-| Propriedade | Tipo | Descrição |
-|---|---|---|
-| `user` | `User \| null` | Objeto do usuário Supabase |
-| `role` | `string` | `admin`, `coordinator`, `user` |
-| `unidade` | `string` | Unidade selecionada |
-| `funcoes` | `string[]` | Array de permissões |
-| `companyId` | `string` | ID da empresa vinculada |
-| `unitId` | `string` | ID da unidade vinculada |
-| `forcePasswordChange` | `boolean` | Se deve forçar troca de senha |
-| `loading` | `boolean` | Sessão está sendo carregada |
-| `signIn` | `function` | Login |
-| `signUp` | `function` | Cadastro |
-| `signOut` | `function` | Logout |
-| `resetPassword` | `function` | Recuperação de senha |
-| `refreshProfile` | `function` | Recarrega perfil |
-| `clearForcePasswordChange` | `function` | Desativa flag de troca forçada |
+- Manter Supabase Auth durante a transição controlada, sem desligamento implícito.
+- Mapear identidades existentes e conflitos antes de qualquer migração.
+- Não copiar roles globais diretamente para memberships sem revisão.
+- Não promover usuários automaticamente.
+- Não alterar usuários ou sessões de produção nesta etapa.
