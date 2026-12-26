@@ -233,7 +233,7 @@ O diagrama é conceitual; as FKs compostas e cardinalidades opcionais serão det
 3. **Unidade — RESOLVIDO:** tutores, pacientes e histórico clínico são compartilhados entre unidades do mesmo tenant/empresa. Eventos assistenciais preservam a unidade de origem; o acesso é validado por membership, escopo de unidade e permissões. Não há compartilhamento entre tenants.
 4. **Fila — RESOLVIDO:** a recepção pode registrar atendimento avulso sem cadastro permanente de tutor/paciente; o vínculo e a complementação cadastral são opcionais e podem ocorrer depois. Ver seção 13.
 5. **Estoque — RESOLVIDO:** catálogo compartilhado dentro do tenant e gestão consolidada, mantendo cada quantidade explicitamente vinculada à unidade/localização física. A visão geral pode somar saldos, mas deve discriminar onde cada item está. Transferências entre unidades são explícitas e auditáveis. Ver seção 15.
-6. **Financeiro:** o caixa é por unidade? Existem pagamentos parciais, múltiplas formas por fatura, estornos e fechamento de caixa?
+6. **Financeiro — RESOLVIDO:** cada unidade possui seu próprio caixa e movimentações; a administração pode consultar relatórios consolidados da empresa conforme permissões. Faturas aceitam pagamentos parciais e múltiplas formas de pagamento; estornos preservam o lançamento original. Ver seção 16.
 7. **Anexos:** quais arquivos são enviados hoje, onde ficam armazenados e quais limites/tipos são necessários?
 8. **Auditoria clínica:** quais campos podem ser corrigidos e como preservar versão anterior e autor?
 9. **Offline:** além da Fila H, quais operações exatas de triagem e consulta precisam ser graváveis sem internet no primeiro release?
@@ -384,3 +384,26 @@ Decisão de produto confirmada:
 - Cada saldo deve ser escopado por tenant e localização, com referência ao item e, quando aplicável, ao lote.
 - Transferências devem gerar movimentos vinculados e preservar a trilha de origem/destino; não devem ser implementadas como simples edição de duas quantidades no frontend.
 - Testes obrigatórios: a visão consolidada soma corretamente os saldos; a composição por unidade/localização permanece visível; uma unidade não consome estoque de outra sem transferência/autorização; transferências concorrentes não duplicam nem perdem quantidades; nenhum saldo pode ser referenciado por outro tenant.
+
+
+## 16. Regra confirmada: caixa por unidade e visão financeira consolidada
+
+Decisão de produto confirmada:
+
+- Cada unidade mantém seu próprio caixa, com abertura, movimentações e fechamento independentes.
+- A administração autorizada pode consultar relatórios financeiros consolidados do tenant, mantendo a possibilidade de detalhar os valores por unidade.
+- Cada fatura, item, pagamento, estorno e movimentação de caixa deve preservar o tenant e a unidade de origem/responsabilidade. Um relatório consolidado não altera essa propriedade.
+- Uma fatura pode receber pagamentos parciais e múltiplos pagamentos, inclusive com formas de pagamento diferentes, até sua quitação ou tratamento explícito de saldo pendente.
+- Cada pagamento deve registrar valor, forma, data/hora, responsável, unidade e referência à fatura. Dividir um recebimento entre formas diferentes deve produzir registros rastreáveis, sem perder a composição.
+- Estornos e cancelamentos devem ser lançamentos próprios vinculados ao pagamento original; nunca apagar ou sobrescrever silenciosamente o pagamento realizado.
+- Abertura e fechamento de caixa devem registrar responsável, horários, valores de abertura, totais por forma de pagamento, ajustes justificados e valor contado no fechamento.
+- Permissões definem quem pode operar o caixa de uma unidade e quem pode consultar relatórios de outras unidades ou consolidados.
+- Não há consolidação ou compartilhamento financeiro entre tenants diferentes.
+
+### Implicações para o schema e testes
+
+- Modelar sessões de caixa por unidade (`cash_sessions`) e movimentos/lançamentos associados (`cash_movements` ou entidade equivalente), com autoria e trilha de auditoria.
+- Permitir múltiplos pagamentos por fatura (`payments`) e, se um único recebimento puder combinar formas, decompor a composição em registros de alocação (`payment_tenders` ou equivalente).
+- Estornos devem referenciar o pagamento e, quando aplicável, a parcela/forma original, com valor e motivo; validar limites para impedir estorno acima do valor efetivamente recebido.
+- Valores monetários usam `numeric`, e operações de pagamento, alocação, atualização de saldo e movimentação de caixa devem ser transacionais e idempotentes.
+- Testes obrigatórios: caixa de uma unidade não recebe lançamentos de outra sem operação autorizada; relatórios consolidados correspondem à soma dos dados permitidos; pagamentos parciais e mistos calculam corretamente o saldo; estornos não excedem o valor recebido e preservam o histórico; fechamento de caixa reconcilia os valores por forma de pagamento.
