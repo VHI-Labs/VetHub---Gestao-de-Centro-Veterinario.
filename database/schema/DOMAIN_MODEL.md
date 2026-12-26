@@ -119,12 +119,24 @@ Regras essenciais:
 
 | Entidade | Finalidade |
 |---|---|
-| `inventory_items` | Medicamentos e itens por tenant/unidade |
-| `inventory_movements` | Entradas, saídas, ajustes e perdas |
-| `inventory_lots` | Lotes, validade e rastreabilidade, se aplicável |
+| `inventory_catalog_items` | Catálogo de medicamentos e materiais compartilhado dentro do tenant |
+| `inventory_locations` | Unidades e, quando necessário, setores/locais físicos de armazenamento |
+| `inventory_lots` | Lotes, validade e rastreabilidade, vinculados ao item e à localização |
+| `inventory_balances` | Saldo por item, lote e localização; projeção transacional das movimentações |
+| `inventory_movements` | Entradas, saídas, ajustes, perdas e transferências |
 | `inventory_reservations` | Reserva de quantidade para atendimento, se necessária |
 
-Saldo não deve ser alterado por incremento enviado pelo frontend. A operação transacional registra movimento e atualiza/projeta saldo no backend, com idempotência e bloqueio concorrente.
+**Regra confirmada de estoque:** a gestão pode apresentar um saldo consolidado para toda a empresa, mas cada quantidade deve permanecer explicitamente atribuída à unidade e à localização física onde está armazenada. O saldo consolidado nunca substitui a discriminação por unidade/local.
+
+- O catálogo de itens é compartilhado entre unidades do mesmo tenant; não há compartilhamento automático entre tenants.
+- Cada saldo pertence a uma localização. A localização deve identificar, no mínimo, a unidade; setores, salas, farmácia ou depósitos podem ser detalhados quando o produto precisar desse nível de controle.
+- A consulta consolidada deve permitir visualizar o total da empresa e a composição por unidade/localização.
+- Consumo e baixa ocorrem sobre o saldo da localização de origem; não se pode consumir implicitamente o saldo de outra unidade.
+- Transferências são operações explícitas, com origem, destino, item/lote, quantidade, responsável, timestamps e estados necessários para rastrear envio e recebimento. A movimentação deve manter a trilha completa.
+- Ajustes, perdas, vencimentos e inventários devem gerar movimentos auditáveis, nunca alteração silenciosa de saldo.
+- A disponibilidade para atendimento deve considerar a localização selecionada e as regras de reserva; o total consolidado não significa que o item esteja disponível na unidade solicitante.
+
+Saldo não deve ser alterado por incremento enviado pelo frontend. A operação transacional registra movimento e atualiza/projeta saldo no backend, com idempotência, bloqueio concorrente e integridade tenant-aware.
 
 ### Financeiro
 
@@ -220,7 +232,7 @@ O diagrama é conceitual; as FKs compostas e cardinalidades opcionais serão det
 2. **Usuários — RESOLVIDO:** uma identidade VetHub pode ter memberships independentes em várias clínicas; cada clínica precisa convidar/aprovar o profissional explicitamente. Papéis, permissões e unidades são próprios de cada membership. O vínculo em uma clínica não concede acesso a outra. Ver seção 11.
 3. **Unidade — RESOLVIDO:** tutores, pacientes e histórico clínico são compartilhados entre unidades do mesmo tenant/empresa. Eventos assistenciais preservam a unidade de origem; o acesso é validado por membership, escopo de unidade e permissões. Não há compartilhamento entre tenants.
 4. **Fila — RESOLVIDO:** a recepção pode registrar atendimento avulso sem cadastro permanente de tutor/paciente; o vínculo e a complementação cadastral são opcionais e podem ocorrer depois. Ver seção 13.
-5. **Estoque:** o saldo é independente por unidade? Medicamentos são compartilhados como catálogo, mas com lotes/saldos separados?
+5. **Estoque — RESOLVIDO:** catálogo compartilhado dentro do tenant e gestão consolidada, mantendo cada quantidade explicitamente vinculada à unidade/localização física. A visão geral pode somar saldos, mas deve discriminar onde cada item está. Transferências entre unidades são explícitas e auditáveis. Ver seção 15.
 6. **Financeiro:** o caixa é por unidade? Existem pagamentos parciais, múltiplas formas por fatura, estornos e fechamento de caixa?
 7. **Anexos:** quais arquivos são enviados hoje, onde ficam armazenados e quais limites/tipos são necessários?
 8. **Auditoria clínica:** quais campos podem ser corrigidos e como preservar versão anterior e autor?
@@ -352,3 +364,23 @@ A opção de integração não pode ser inferida de CNPJ, sócios, marca, domín
 - A administração comercial central pode relacionar contratos e licenças a registros de tenant, sem expor os dados locais da clínica.
 - Testes obrigatórios: dois tenants com CNPJs diferentes não compartilham tutores, pacientes, prontuários, anexos ou dados operacionais; coincidência de CPF, microchip, sócio, profissional ou marca não permite consulta cruzada; membership ativo no tenant A não permite acesso ao tenant B; unidades do mesmo tenant continuam compartilhando os cadastros-base conforme as permissões já definidas.
 - Não executar deduplicação global entre CNPJs nem oferecer busca transversal de pacientes/tutores entre tenants.
+
+
+## 15. Regra confirmada: estoque consolidado com localização explícita
+
+Decisão de produto confirmada:
+
+- O catálogo de medicamentos e materiais é compartilhado entre as unidades do mesmo tenant.
+- A gestão pode apresentar o estoque consolidado da empresa, mas **todo saldo deve identificar explicitamente a unidade e a localização física onde o item está**.
+- A visão consolidada deve permitir abrir a composição do saldo por unidade e localização; nunca ocultar a distribuição física.
+- O saldo disponível para consumo pertence à localização selecionada. Não se pode baixar implicitamente quantidade armazenada em outra unidade.
+- Transferências entre unidades devem ser operações explícitas e auditáveis, identificando origem, destino, item, lote quando aplicável, quantidade, responsáveis e horários.
+- Setores, salas, farmácia e depósitos podem ser representados como localizações subordinadas à unidade quando esse nível de detalhe for necessário.
+- Catálogo e saldos não são compartilhados entre tenants diferentes.
+
+### Implicações para o schema e testes
+
+- Separar o catálogo de itens (`inventory_catalog_items`) das localizações físicas (`inventory_locations`), saldos (`inventory_balances`), lotes (`inventory_lots`) e movimentos (`inventory_movements`).
+- Cada saldo deve ser escopado por tenant e localização, com referência ao item e, quando aplicável, ao lote.
+- Transferências devem gerar movimentos vinculados e preservar a trilha de origem/destino; não devem ser implementadas como simples edição de duas quantidades no frontend.
+- Testes obrigatórios: a visão consolidada soma corretamente os saldos; a composição por unidade/localização permanece visível; uma unidade não consome estoque de outra sem transferência/autorização; transferências concorrentes não duplicam nem perdem quantidades; nenhum saldo pode ser referenciado por outro tenant.
