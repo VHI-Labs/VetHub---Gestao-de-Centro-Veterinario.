@@ -57,6 +57,10 @@ Requisitos:
 - Preservar a ordem causal de eventos relacionados ao mesmo atendimento/paciente quando a ordem for relevante.
 - Não descartar eventos pendentes após erro, reinício do aplicativo ou reinicialização do Windows.
 - Exibir pendências, último sync, falhas e necessidade de intervenção sem expor dados clínicos desnecessários.
+- Para fotos, persistir o arquivo e seus metadados de forma durável antes da confirmação; registrar identificador, tamanho, tipo validado, hash/checksum e vínculo clínico. O envio deve ser retomável e idempotente, inclusive para arquivos grandes, sem criar anexos duplicados.
+- O sucesso de uma operação com foto só pode ser confirmado quando tanto o registro quanto o arquivo estiverem persistidos localmente e vinculados de forma consistente.
+
+Os horários locais devem ser preservados como horário de ocorrência, mas não podem ser tratados isoladamente como prova de ordenação ou horário confiável. Usar sequência monotônica por instalação e registrar referência de horário/offset conhecido quando disponível; divergências relevantes de relógio devem ser sinalizadas na sincronização, sem reescrever silenciosamente o horário original.
 
 ## 6. Conflitos e concorrência
 
@@ -72,7 +76,10 @@ A sincronização não pode resolver conflitos por “última gravação vence�
 
 - Aplicar autorização no serviço local/API em cada leitura e escrita; a interface não é barreira de segurança.
 - Respeitar tenant, membership, unidade, papel e permissões também durante períodos sem internet.
-- A autorização offline deve usar credenciais/sessões previamente provisionadas, com escopo limitado e validade definida; não permitir que ausência de internet transforme sessão expirada ou revogada em acesso irrestrito.
+- O acesso offline deve depender de uma autorização/lease previamente provisionada, vinculada ao usuário, instalação, tenant, unidade e escopo de permissões. A lease deve ter validade limitada e ser renovada quando houver conexão.
+- A duração máxima da lease e a política de renovação são decisões obrigatórias antes do piloto. Até essa definição, não se deve implementar acesso offline indefinido.
+- Se a lease expirar sem renovação, o sistema deve bloquear novas leituras clínicas protegidas e novas escritas clínicas para aquele usuário, preservando e permitindo sincronizar com segurança os eventos que já foram aceitos localmente. A recuperação de acesso exige revalidação online ou procedimento administrativo seguro previamente definido.
+- Uma revogação ocorrida no servidor enquanto a clínica está desconectada não pode ser conhecida imediatamente pelo Local Bridge. O risco fica limitado pela validade curta da lease; após a expiração, o acesso protegido deve falhar fechado. A interface deve informar que a autorização offline está vencida ou desatualizada.
 - O armazenamento local deve ser protegido por controles do sistema operacional e criptografia adequada em repouso, com gestão segura das chaves.
 - O serviço local deve autenticar dispositivos e conexões LAN; IP, hostname ou URL não são credenciais.
 - TVs e dispositivos da Fila H recebem somente os dados mínimos necessários à chamada, nunca prontuários, fotos ou dados pessoais/clínicos desnecessários.
@@ -86,25 +93,28 @@ A sincronização não pode resolver conflitos por “última gravação vence�
 - O operador deve conseguir identificar se a unidade está online, offline, sincronizando ou com falha de sincronização.
 - Logs técnicos devem permitir diagnosticar falhas sem registrar tokens, senhas ou conteúdo clínico desnecessário.
 - Backup e restauração do banco local e da outbox são requisitos operacionais; a política de retenção e os procedimentos detalhados serão definidos antes do piloto.
+- A restauração deve preservar a consistência entre banco, outbox e arquivos de fotos; não pode marcar como sincronizado um arquivo ausente ou incompleto.
 
 ## 9. Critérios mínimos de aceite
 
-1. Desconectar a internet não impede recepção, triagem, abertura de atendimento, evolução clínica e operação local da Fila H.
+1. Desconectar a internet não impede recepção, triagem, abertura de atendimento, evolução clínica e operação local da Fila H enquanto a LAN e o Local Bridge estiverem disponíveis.
 2. Um atendimento avulso pode ser criado offline sem cadastro permanente obrigatório de tutor/paciente.
 3. Uma consulta ao histórico só apresenta dados locais previamente sincronizados e autorizados, indicando quando estão desatualizados.
 4. Registros confirmados offline sobrevivem ao fechamento do aplicativo e à reinicialização do Windows.
 5. Ao restaurar a internet, eventos pendentes são sincronizados sem duplicação.
-6. Conflitos clínicos preservam todas as versões/contribuições e exigem reconciliação explícita quando necessário.
-7. Usuário sem permissão, membership inválido ou tenant diferente não obtém acesso por estar conectado à LAN ou por a unidade estar offline.
-8. A TV/Fila H continua operando na LAN e não recebe anexos ou conteúdo clínico.
-9. Falhas de sincronização são visíveis e não provocam perda silenciosa de dados.
+6. Fotos confirmadas localmente sobrevivem a reinícios e são sincronizadas integralmente, com integridade verificada e sem duplicação.
+7. Conflitos clínicos preservam todas as versões/contribuições e exigem reconciliação explícita quando necessário.
+8. Usuário sem permissão, membership inválido ou tenant diferente não obtém acesso por estar conectado à LAN ou por a unidade estar offline.
+9. A expiração da autorização offline bloqueia novo acesso clínico protegido, sem apagar eventos já aceitos e pendentes de sincronização.
+10. A TV/Fila H continua operando na LAN e não recebe anexos ou conteúdo clínico.
+11. Falhas de sincronização são visíveis e não provocam perda silenciosa de dados.
 
 ## 10. Decisões ainda pendentes
 
 - Estratégia de failover quando o PC principal/Local Bridge ficar indisponível.
-- Prazo de validade e renovação de autorização offline, incluindo comportamento para revogações ocorridas enquanto a clínica está desconectada.
-- Política de backup, retenção, restauração e recuperação de desastre do armazenamento local.
+- Duração máxima da lease offline, renovação e procedimento seguro para revalidação.
+- Política de backup, retenção, restauração e recuperação de desastre do armazenamento local, incluindo arquivos anexos.
 - Quais módulos além do escopo assistencial/Fila H terão escrita offline em releases posteriores.
 - Regras de reconciliação específicas para cada módulo que venha a receber suporte offline.
 
-Essas pendências não reduzem o compromisso do primeiro release com o escopo obrigatório definido nas seções 2 e 9.
+Essas pendências não reduzem o compromisso do primeiro release com o escopo obrigatório definido nas seções 2 e 9. Os itens de autorização offline e recuperação/backup são bloqueadores para o piloto, não permissões para postergar sua definição.
