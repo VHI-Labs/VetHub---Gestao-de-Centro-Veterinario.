@@ -27,12 +27,12 @@ Princípios obrigatórios:
 | Componentes nativos | Rust | Comandos Tauri mínimos e integração com recursos do Windows |
 | Serviço local | Rust | Local Bridge independente, LAN, persistência, sincronização e Fila H |
 | Banco local | SQLite | Dados operacionais necessários, event log, outbox e estado de sincronização |
-| Backend central | API própria + PostgreSQL | Identidade profissional, tenants, memberships, licenças, planos, módulos, branding, dispositivos e coordenação autorizada |
+| Backend central | API própria em TypeScript + Node.js; PostgreSQL | Identidade profissional, tenants, memberships, licenças, planos, módulos, branding, dispositivos e coordenação autorizada |
 | Comunicação local | HTTP para comandos/consultas e WebSocket para eventos, sobre canal autenticado | Comunicação entre Desktop, Local Bridge e dispositivos LAN |
 
 A escolha de Tauri 2 substitui a avaliação anterior de Electron. Node.js não será runtime do Local Bridge. Qualquer mudança nessa stack exige revisão arquitetural registrada.
 
-O framework e a linguagem da API central ainda não estão definidos neste documento; essa decisão deve ser tomada separadamente, considerando autenticação, manutenção, deploy, observabilidade e integração com Rust/TypeScript.
+A linguagem e o runtime da API central estão definidos: TypeScript + Node.js. O framework permanece em aberto e será escolhido em uma decisão específica, considerando modularidade, autenticação, validação, observabilidade, deploy, manutenção e integração com os contratos TypeScript/Rust. Node.js é exclusivo do backend central e não será runtime do Local Bridge.
 
 ## 3. Componentes e responsabilidades
 
@@ -264,7 +264,7 @@ Não reconstruir schema legado com base apenas em documentação incompleta. A a
 
 ## 12. Decisões ainda pendentes (bloqueadores antes do piloto)
 
-- Framework/linguagem da API central.
+- Framework da API central.
 - Duração máxima da lease offline, renovação e revalidação.
 - Estratégia de failover do PC principal/Local Bridge.
 - Política de backup, retenção, restauração e recuperação de desastre.
