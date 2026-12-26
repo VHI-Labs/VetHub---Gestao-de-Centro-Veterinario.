@@ -27,12 +27,26 @@ Princípios obrigatórios:
 | Componentes nativos | Rust | Comandos Tauri mínimos e integração com recursos do Windows |
 | Serviço local | Rust | Local Bridge independente, LAN, persistência, sincronização e Fila H |
 | Banco local | SQLite | Dados operacionais necessários, event log, outbox e estado de sincronização |
-| Backend central | API própria em TypeScript + Node.js; PostgreSQL | Identidade profissional, tenants, memberships, licenças, planos, módulos, branding, dispositivos e coordenação autorizada |
+| Backend central | NestJS + TypeScript + Node.js | API modular para identidade profissional, tenants, memberships, licenças, planos, módulos, branding, dispositivos e coordenação autorizada |
+| Banco central | PostgreSQL | Persistência administrativa e de plataforma |
 | Comunicação local | HTTP para comandos/consultas e WebSocket para eventos, sobre canal autenticado | Comunicação entre Desktop, Local Bridge e dispositivos LAN |
 
-A escolha de Tauri 2 substitui a avaliação anterior de Electron. Node.js não será runtime do Local Bridge. Qualquer mudança nessa stack exige revisão arquitetural registrada.
+A escolha de Tauri 2 substitui a avaliação anterior de Electron. Node.js será runtime exclusivamente da API central; não será utilizado no Local Bridge. O backend será organizado em módulos NestJS, com responsabilidades e contratos explícitos entre domínios.
 
-A linguagem e o runtime da API central estão definidos: TypeScript + Node.js. O framework permanece em aberto e será escolhido em uma decisão específica, considerando modularidade, autenticação, validação, observabilidade, deploy, manutenção e integração com os contratos TypeScript/Rust. Node.js é exclusivo do backend central e não será runtime do Local Bridge.
+### 2.1 Diretrizes para a API central NestJS
+
+- Separar módulos por domínio, evitando um módulo genérico com responsabilidades misturadas.
+- Manter controllers como camada de transporte; regras de negócio ficam em serviços/casos de uso.
+- Validar entradas e contratos na fronteira da API.
+- Aplicar autenticação e autorização server-side em toda operação protegida.
+- Isolar tenant e unidade no contexto validado da requisição; nunca confiar apenas em IDs enviados pelo cliente.
+- Versionar contratos públicos e manter compatibilidade explícita com Desktop e Local Bridge.
+- Centralizar configuração e segredos em mecanismos próprios de ambiente/secret management; nunca embutir segredos no frontend.
+- Incluir logs estruturados e observabilidade sem conteúdo clínico desnecessário.
+- Testar isolamento entre tenants, memberships e permissões, incluindo cenários negativos.
+- Não permitir que a API central receba ou armazene dados clínicos por conveniência.
+
+A adoção do NestJS não define, por si só, ORM, estratégia de migrations, provedor de hospedagem ou mecanismo de autenticação. Essas escolhas serão registradas em decisões técnicas próprias após inventário e avaliação de requisitos.
 
 ## 3. Componentes e responsabilidades
 
@@ -264,7 +278,6 @@ Não reconstruir schema legado com base apenas em documentação incompleta. A a
 
 ## 12. Decisões ainda pendentes (bloqueadores antes do piloto)
 
-- Framework da API central.
 - Duração máxima da lease offline, renovação e revalidação.
 - Estratégia de failover do PC principal/Local Bridge.
 - Política de backup, retenção, restauração e recuperação de desastre.
@@ -273,10 +286,11 @@ Não reconstruir schema legado com base apenas em documentação incompleta. A a
 - Schema local e central completo, após inventário do schema real legado.
 - Regras de reconciliação específicas para agenda e demais módulos futuros.
 - Requisitos mínimos de hardware, Windows suportado e dimensionamento por clínica.
+- Estratégia de autenticação/sessões, ORM e migrations do backend, hospedagem e provedores de observabilidade.
 
 ## 13. Critérios de revisão desta proposta
 
-- [ ] Stack Tauri 2 + React + TypeScript + Rust + SQLite + PostgreSQL confirmada.
+- [ ] Stack Tauri 2 + React + TypeScript + Rust + SQLite + NestJS + PostgreSQL confirmada.
 - [ ] Responsabilidades e fronteiras de confiança revisadas.
 - [ ] Contratos Desktop/Bridge/Backend/TV revisados.
 - [ ] Modelo de eventos e idempotência revisados.
