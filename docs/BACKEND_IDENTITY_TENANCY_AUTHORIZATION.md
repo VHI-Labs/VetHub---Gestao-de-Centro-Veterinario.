@@ -47,7 +47,7 @@ Responsabilidades:
 - sessões, revogação e eventos de segurança;
 - recuperação e alteração de credenciais.
 
-O login profissional utilizará a identidade no domínio `@vethub), conforme a decisão de produto. Isso não significa presumir que exista uma caixa postal real nesse domínio. A política de emissão, entrega, recuperação e verificação desses logins deverá ser definida antes da implementação.
+O login profissional utilizará a identidade no domínio `@vethub`, conforme a decisão de produto. Isso não significa presumir que exista uma caixa postal real nesse domínio. A política de emissão, entrega, recuperação e verificação desses logins deverá ser definida antes da implementação.
 
 Uma identidade não concede, por si só, acesso a nenhuma clínica.
 
