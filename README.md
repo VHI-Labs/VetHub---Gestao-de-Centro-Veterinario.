@@ -1,235 +1,175 @@
 <div align="center">
 
-<br />
+# VetHub
 
-# 🐾 VetHub
+### Plataforma de gestão para clínicas e hospitais veterinários
 
-### Gestão Veterinária Simplificada
+Organização do atendimento veterinário em uma única plataforma, com recursos para recepção, triagem, fila de espera, prontuários, agendamentos e administração da clínica.
 
-> Sistema de gestão veterinária para clínicas e hospitais — fila de espera inteligente, prontuários, agendamentos e painéis de TV.
-
-<br />
-
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
-![Zustand](https://img.shields.io/badge/Zustand-443E38?style=for-the-badge&logo=react&logoColor=white)
-![React Router](https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
-
-<br />
-
-[**Acesse o VetHub →**](https://vet-hub-gestao-de-centro-veterinari.vercel.app)
+[Aplicação](https://vet-hub-gestao-de-centro-veterinari.vercel.app) · [Repositório](https://github.com/VHI-Labs/VetHub---Gestao-de-Centro-Veterinario.)
 
 </div>
 
 ---
 
-## Sobre o Projeto
+## Visão geral
 
-O **VetHub** é uma plataforma web completa para gestão de clínicas e hospitais veterinários. Ele organiza todo o fluxo de atendimento — do check-in à saída do paciente — com ferramentas pensadas para a rotina veterinária.
+O **VetHub** é um projeto da VHI Labs voltado à gestão da rotina de clínicas e hospitais veterinários. A proposta é conectar os principais processos operacionais da clínica, reduzir tarefas manuais e oferecer uma experiência consistente para equipes de recepção, profissionais veterinários e administração.
 
-### Propósito
+O projeto está em evolução. Este repositório contém a aplicação web atual e a documentação das decisões técnicas e da arquitetura planejada para as próximas etapas.
 
-Tornar a gestão do atendimento veterinário mais simples, eficiente e透明e, ajudando clínicas a oferecerem uma experiência melhor aos seus pacientes e responsáveis.
+## Funcionalidades da aplicação
 
----
+- **Fila de espera e triagem:** organização dos atendimentos por prioridade e acompanhamento da fila.
+- **Recepção:** registro e encaminhamento de chegadas.
+- **Prontuários:** organização dos dados de tutores, pacientes e registros clínicos disponíveis na aplicação.
+- **Agendamentos:** gerenciamento de consultas e procedimentos.
+- **Painéis de TV:** visualização da fila de atendimento em telas da clínica.
+- **Estoque:** controle de itens e movimentações.
+- **Financeiro:** gestão de serviços, faturas e pagamentos.
+- **Administração:** gerenciamento de usuários, empresas e unidades, conforme os recursos implementados.
 
-## Stack
+A disponibilidade e o comportamento de cada módulo dependem da versão implantada e das permissões configuradas.
 
-| Tecnologia | Versão | Finalidade |
-|:---|---:|:---|
-| **React** | 18.3 | Interface de usuário |
-| **TypeScript** | 5.6 | Tipagem estática |
-| **Vite** | 6.0 | Build e dev server |
-| **Tailwind CSS** | 3.4 | Estilização utilitária |
-| **Zustand** | 5.0 | Gerenciamento de estado |
-| **Supabase** | 2.110 | Backend, auth e banco de dados |
-| **React Router DOM** | 6.28 | Roteamento SPA |
-| **Framer Motion** | 12.42 | Animações |
-| **Lucide React** | 0.468 | Ícones |
-| **jsPDF** | 4.2 | Geração de PDF |
+## Tecnologias
 
----
+| Tecnologia | Utilização |
+|:---|:---|
+| React 18 | Interface da aplicação |
+| TypeScript | Tipagem e desenvolvimento |
+| Vite 6 | Ferramentas de desenvolvimento e build |
+| Tailwind CSS | Estilização |
+| Zustand | Gerenciamento de estado |
+| Supabase JS | Integração utilizada pela aplicação web atual |
+| React Router | Navegação |
+| Framer Motion | Animações e transições |
+| Lucide React | Ícones |
+| jsPDF | Geração de documentos PDF |
 
-## Funcionalidades
+> **Nota sobre a arquitetura:** a aplicação web atual ainda utiliza integrações com Supabase. A evolução para uma infraestrutura própria, com aplicativo Windows, serviço local (Local Bridge), armazenamento SQLite e sincronização, está documentada como direção arquitetural. Esses componentes não devem ser considerados disponíveis até que sejam implementados e validados.
 
-### Fila de Espera Inteligente
-Triagem por prioridade com cores (vermelho/amarelo/verde), chamada automática por voz (TTS) e exibição em tempo real nos painéis da clínica.
+## Arquitetura em evolução
 
-### Prontuários Completos
-Cadastro de tutores e pacientes com histórico detalhado de todas as consultas e procedimentos. Upload de exames e documentos.
+A evolução técnica do VetHub está organizada em torno dos seguintes objetivos:
 
-### Agendamentos
-Gerenciamento de consultas, cirurgias, exames e vacinas com calendário visual.
+- Aplicação Windows para uso nas estações de trabalho da clínica.
+- Serviço local responsável pela comunicação entre computadores e dispositivos da rede interna.
+- Operação assistencial local mesmo durante indisponibilidade da internet.
+- Armazenamento operacional local com SQLite e sincronização controlada.
+- Painel administrativo central para gestão de clínicas, unidades, usuários, licenças e configurações.
+- Isolamento de dados entre pessoas jurídicas, com permissões independentes por clínica.
 
-### Painéis de TV
-Exibição da fila de espera e vídeos institucionais na sala de espera com layout profissional e suporte a YouTube.
+A operação offline da primeira versão possui escopo definido em documentação, mas depende da implementação e dos testes correspondentes.
 
-### Relatórios e Métricas
-Gráficos de distribuição por prioridade, métricas em tempo real e exportação de dados em PDF.
+## Estrutura do projeto
 
-### Controle de Acesso
-Perfis por função (administrador, coordenador, atendente) com autenticação via Supabase e log de auditoria.
+A aplicação web está organizada principalmente em:
 
-### Atendimento Rápido
-Fluxo otimizado com senhas dinâmicas, encaminhamento ágil e notificações sonoras.
+```text
+src/
+├── components/    # Componentes reutilizáveis
+├── context/       # Contextos da aplicação
+├── core/          # Regras e serviços de domínio
+├── hooks/         # Hooks React
+├── pages/         # Páginas e módulos
+├── store/         # Estado global
+├── styles/        # Estilos
+├── test/          # Configuração e utilitários de teste
+├── App.tsx        # Rotas e composição principal
+└── main.tsx       # Ponto de entrada
+```
 
----
+## Requisitos para desenvolvimento
 
-## Pré-requisitos
+- Node.js 18 ou superior
+- npm
+- Acesso às variáveis de ambiente necessárias para a aplicação web atual
 
-- [Node.js](https://nodejs.org/) 18+
-- npm ou yarn
-- Conta no [Supabase](https://supabase.com/)
+## Como executar
 
----
-
-## Instalação
+Clone o repositório:
 
 ```bash
-# Clone o repositório
-git clone https://github.com/VHI-Labs/VetHub---Gestao-de-Centro-Veterinario.git
-cd VetHub---Gestao-de-Centro-Veterinario
+git clone "https://github.com/VHI-Labs/VetHub---Gestao-de-Centro-Veterinario..git"
+cd "VetHub---Gestao-de-Centro-Veterinario."
+```
 
-# Instale as dependências
+Instale as dependências:
+
+```bash
 npm install
+```
 
-# Configure as variáveis de ambiente
+Configure as variáveis de ambiente copiando o arquivo de exemplo:
+
+```bash
 cp .env.example .env
-# Edite .env com suas credenciais do Supabase
+```
 
-# Inicie o servidor de desenvolvimento
+Preencha os valores necessários para a integração Supabase da aplicação web atual e inicie o ambiente:
+
+```bash
 npm run dev
 ```
 
-### Variáveis de Ambiente
-
-Crie um arquivo `.env` na raiz do projeto:
-
-```env
-VITE_SUPABASE_URL=https://seu-projeto.supabase.co
-VITE_SUPABASE_ANON_KEY=sua-chave-anon-aqui
-```
-
----
-
-## Scripts Disponíveis
+## Scripts
 
 | Comando | Descrição |
 |:---|:---|
 | `npm run dev` | Inicia o servidor de desenvolvimento |
-| `npm run build` | Gera o build de produção |
-| `npm run preview` | Pré-visualiza o build de produção |
-| `npm run lint` | Verifica erros de TypeScript e ESLint |
-| `npm run test` | Roda os testes em modo watch |
-| `npm run test:run` | Roda os testes uma vez |
-| `npm run test:coverage` | Roda testes com cobertura |
+| `npm run build` | Gera a versão de produção |
+| `npm run preview` | Executa uma prévia do build |
+| `npm run lint` | Executa as verificações estáticas configuradas |
+| `npm run test` | Executa os testes em modo watch |
+| `npm run test:run` | Executa os testes uma vez |
+| `npm run test:coverage` | Executa os testes com relatório de cobertura |
 
----
+## Documentação
 
-## Estrutura do Projeto
+As decisões de produto, arquitetura e migração são mantidas no diretório `docs/`. Entre os documentos relevantes estão:
 
-```
-src/
-├── components/          # Componentes reutilizáveis
-│   ├── __tests__/       # Testes dos componentes
-│   ├── AgendamentoForm.tsx
-│   ├── BottomNavbar.tsx
-│   ├── CalendarioAgendamento.tsx
-│   ├── CalledQueueSidebar.tsx
-│   ├── ConsultaForm.tsx
-│   ├── DonutChart.tsx
-│   ├── Footer.tsx
-│   ├── MedicamentoForm.tsx
-│   ├── MonthlyReport.tsx
-│   ├── PacienteForm.tsx
-│   ├── PaywallCard.tsx
-│   ├── PetListRow.tsx
-│   ├── Topbar.tsx
-│   ├── TutorForm.tsx
-│   └── ...
-├── context/             # Contextos React (Auth, Demo)
-├── core/                # Lógica de negócio (EHR, audit)
-├── hooks/               # Custom hooks
-├── pages/               # Páginas da aplicação
-│   ├── Landing.tsx      # Landing page pública
-│   ├── Login.tsx        # Login
-│   ├── Recepcao.tsx     # Recepção
-│   ├── Triagem.tsx      # Triagem
-│   ├── Prontuario.tsx   # Prontuários
-│   ├── Agendamentos.tsx # Agendamentos
-│   ├── PainelCaes.tsx   # Painel TV - Cães
-│   ├── PainelGatos.tsx  # Painel TV - Gatos
-│   ├── Financeiro.tsx   # Financeiro
-│   ├── Estoque.tsx      # Estoque
-│   ├── Veterinarios.tsx # Veterinários
-│   └── AdminPage.tsx    # Painel admin
-├── store/               # Zustand stores
-├── styles/              # Estilos globais (Tailwind)
-├── test/                # Setup de testes
-├── App.tsx              # Router principal
-└── main.tsx             # Entry point
-```
+- `docs/MIGRATION_AUDIT.md`: auditoria da aplicação atual e pontos de atenção para a evolução arquitetural.
+- `docs/DATABASE.md`: histórico e referências relacionadas à camada de dados.
+- `docs/OFFLINE_FIRST_V1.md`: escopo e requisitos definidos para a operação offline da primeira versão.
+- `docs/DOMAIN_MODEL.md`: decisões sobre entidades, unidades, isolamento e regras de domínio, quando disponíveis na branch principal.
 
----
+Consulte os documentos antes de implementar mudanças que afetem dados, permissões, sincronização ou isolamento entre clínicas.
 
-## Deploy
+## Implantação
 
-O projeto está configurado para deploy na [Vercel](https://vercel.com):
+A aplicação web atual possui configuração de implantação na [Vercel](https://vercel.com/). O processo depende das variáveis de ambiente configuradas no projeto de hospedagem.
 
-```bash
-# Build de produção
-npm run build
+A implantação web não representa, por si só, a entrega do aplicativo Windows ou da arquitetura local planejada.
 
-# O output está na pasta dist/
-```
-
-Para deploy manual, basta importar o repositório no Vercel. As variáveis de ambiente precisam ser configuradas no painel da Vercel.
-
----
-
-## Autores
+## Equipe
 
 <div align="center">
   <table>
     <tr>
       <td align="center">
         <a href="https://github.com/vihisantos">
-          <img src="./public/team/vitor.png" alt="Vitor Santos" width="100" style="border-radius:50%; object-fit:cover" />
+          <img src="./public/team/vitor.png" alt="Foto de Vitor Santos" width="112" style="border-radius:50%; object-fit:cover" />
           <br />
-          <b>Vitor Santos</b>
+          <strong>Vitor Santos</strong>
           <br />
-          <sub>Desenvolvedor Full Stack</sub>
-          <br />
-          <sub>Gestão Piracicaba - SP</sub>
+          <sub>Desenvolvimento Full Stack</sub>
         </a>
       </td>
       <td align="center">
         <a href="https://github.com/IngridBrito">
-          <img src="./public/team/ingrid.png" alt="Ingrid Brito" width="100" style="border-radius:50%; object-fit:cover" />
+          <img src="./public/team/ingrid.png" alt="Foto de Ingrid Brito" width="112" style="border-radius:50%; object-fit:cover" />
           <br />
-          <b>Ingrid Brito</b>
+          <strong>Ingrid Brito</strong>
           <br />
-          <sub>Desenvolvedora Full Stack</sub>
-          <br />
-          <sub>Gestão Grande São Paulo Capital</sub>
+          <sub>Desenvolvimento Full Stack</sub>
         </a>
       </td>
     </tr>
   </table>
-
-  <br />
-
-  <p><em>Desenvolvido com ❤️ para transformar o atendimento veterinário em todo o Brasil.</em></p>
 </div>
 
 ---
 
 <div align="center">
-
-  <sub>© 2026 VetHub. Todos os direitos reservados. 🇧🇷</sub>
-
+  <sub>VetHub · VHI Labs · © 2026</sub>
 </div>
